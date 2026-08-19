@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>RHS Recruitment Portal - Workflow</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
+
+:root{
+  --primary:#667eea;--secondary:#764ba2;--tertiary:#f093fb;
+  --accent1:#FF6B6B;--accent2:#4ECDC4;--accent3:#FFE66D;--accent4:#95E1D3;
+  --success:#4caf50;--warning:#ff9800;--danger:#f44336;--info:#2196f3;
+  --dark:#0a0e13;--darker:#050709;--light:#f5f7fa;--lighter:#e8eef7;
+  --text:#1a1a1a;--text-tertiary:#999;--border:#e0e6f2;--card:#ffffff;
+}
+
+html,body{height:100%;width:100%;overflow:hidden;background:var(--dark)}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,rgba(102,126,234,.1) 0%,rgba(118,75,162,.1) 25%,rgba(240,147,251,.1) 50%,rgba(78,205,196,.1) 75%,rgba(255,107,107,.1) 100%);pointer-events:none;z-index:-1}
+
+#root{width:100%;height:100vh;display:flex}
+
+/* LOADING */
+#load{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(135deg,#667eea 0%,#764ba2 25%,#f093fb 50%,#4ECDC4 75%,#FF6B6B 100%);background-size:400% 400%;animation:gradShift 8s ease infinite}
+@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+.spinner{width:50px;height:50px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#load-msg{color:#fff;font-size:14px;letter-spacing:.5px;margin-top:8px;text-align:center;font-weight:600;text-shadow:0 2px 4px rgba(0,0,0,.2)}
+
+/* LOGIN */
+#login-wrapper{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#667eea 0%,#764ba2 20%,#f093fb 40%,#4ECDC4 60%,#FF6B6B 80%,#FFE66D 100%);background-size:400% 400%;animation:bgShift 10s ease infinite}
+
+@keyframes bgShift{0%{background-position:0% 50%}25%{background-position:100% 50%}50%{background-position:50% 100%}75%{background-position:0% 50%}100%{background-position:0% 50%}}
+
+#login-wrapper::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 80%,rgba(255,255,255,.15) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(255,255,255,.12) 0%,transparent 60%);pointer-events:none}
+
+.login-card{background:white;border-radius:24px;width:450px;padding:50px 40px;box-shadow:0 20px 60px rgba(0,0,0,.35),0 0 40px rgba(102,126,234,.25);position:relative;z-index:1;border:2px solid rgba(255,255,255,.3)}
+
+.login-card::before{content:'';position:absolute;top:-10px;right:-10px;width:120px;height:120px;background:linear-gradient(135deg,#FFE66D,#FF6B6B);border-radius:50%;opacity:.3;filter:blur(20px)}
+
+.login-card::after{content:'';position:absolute;bottom:-10px;left:-10px;width:150px;height:150px;background:linear-gradient(135deg,#4ECDC4,#667eea);border-radius:50%;opacity:.3;filter:blur(25px)}
+
+.login-header{text-align:center;margin-bottom:40px;position:relative;z-index:1}
+
+.login-logo{width:85px;height:85px;background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);border-radius:20px;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:900;letter-spacing:.5px;margin:0 auto 25px;box-shadow:0 12px 30px rgba(102,126,234,.4);position:relative;animation:float 3s ease-in-out infinite}
+
+@keyframes float{0%,100%{transform:translateY(0px)}50%{transform:translateY(-10px)}}
+
+.login-title{font-size:28px;font-weight:900;color:#1a1a1a;margin-bottom:12px;background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.5px}
+
+.login-tagline{font-size:13px;color:#666;font-weight:600;letter-spacing:.3px;line-height:1.6}
+
+.tagline-highlight{color:#667eea;font-weight:700}
+
+.divider{height:2px;background:linear-gradient(90deg,transparent,#667eea,#f093fb,transparent);margin:30px 0}
+
+.login-form-group{margin-bottom:18px;position:relative;z-index:1}
+
+.login-label{display:block;font-size:11px;font-weight:700;color:#1a1a1a;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+
+.login-input{width:100%;padding:13px 16px;border:2.5px solid #e0e0e0;border-radius:12px;font-size:14px;color:#1a1a1a;outline:none;transition:all .3s;background:#f9fbff}
+
+.login-input:focus{border-color:#667eea;box-shadow:0 0 0 5px rgba(102,126,234,.15);background:#fff}
+
+.login-btn{width:100%;padding:14px;background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);color:white;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-top:22px;box-shadow:0 8px 25px rgba(102,126,234,.4);transition:all .3s;letter-spacing:.3px;position:relative;overflow:hidden}
+
+.login-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transition:left .5s}
+
+.login-btn:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(102,126,234,.5)}
+
+.login-btn:hover::before{left:100%}
+
+.login-error{font-size:12px;color:#c62828;background:#ffebee;padding:12px 14px;border-radius:10px;margin-top:16px;display:none;border:2px solid #ef5350;font-weight:600;position:relative;z-index:1}
+
+.login-credit{position:absolute;bottom:15px;right:15px;font-size:9px;color:rgba(255,255,255,.6);font-weight:700}
+
+/* PORTAL */
+#portal{display:none;flex:1;height:100vh;flex-direction:row;overflow:hidden;background:linear-gradient(135deg,#f5f7fa 0%,#e8eef7 25%,#f0e6ff 50%,#e0f7ff 100%)}
+
+.sidebar{width:250px;height:100%;background:linear-gradient(180deg,#0a0e13 0%,#1a1f2e 50%,#0f1419 100%);display:flex;flex-direction:column;flex-shrink:0;border-right:2px solid;border-image:linear-gradient(180deg,#667eea,#f093fb,#4ECDC4) 1;box-shadow:5px 0 20px rgba(0,0,0,.2)}
+
+.sidebar-top{padding:22px 16px;border-bottom:2px solid;border-image:linear-gradient(90deg,#667eea,#f093fb,#4ECDC4) 1;text-align:center}
+
+.sidebar-logo{font-size:18px;font-weight:900;background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.sidebar-nav{padding:12px 8px;flex:1;overflow-y:auto;background:linear-gradient(180deg,rgba(102,126,234,.05) 0%,rgba(78,205,196,.05) 100%)}
+
+.sidebar-section{font-size:8px;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:1.3px;padding:12px 12px 6px}
+
+.sidebar-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:11px;cursor:pointer;color:rgba(255,255,255,.45);font-size:12.5px;font-weight:500;transition:all .2s;border:none;background:none;width:100%;text-align:left;margin-bottom:4px}
+
+.sidebar-item:hover{background:linear-gradient(90deg,rgba(102,126,234,.2),rgba(240,147,251,.2));color:rgba(255,255,255,.9)}
+
+.sidebar-item.active{background:linear-gradient(90deg,rgba(102,126,234,.35),rgba(240,147,251,.35));color:#FFE66D;font-weight:600;box-shadow:0 0 15px rgba(255,230,109,.3)}
+
+.sidebar-icon{font-size:17px;width:22px;text-align:center;flex-shrink:0}
+
+.sidebar-user{padding:16px;border-top:2px solid;border-image:linear-gradient(90deg,#667eea,#f093fb,#4ECDC4) 1;background:linear-gradient(180deg,rgba(102,126,234,.1) 0%,rgba(78,205,196,.1) 100%)}
+
+.sidebar-user-card{background:linear-gradient(135deg,rgba(102,126,234,.15),rgba(240,147,251,.15));border-radius:13px;padding:14px;border:2px solid rgba(102,126,234,.25);box-shadow:0 4px 15px rgba(0,0,0,.1)}
+
+.sidebar-user-avatar{width:40px;height:40px;background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(102,126,234,.3)}
+
+.sidebar-user-name{color:white;font-size:13px;font-weight:700;margin-bottom:4px}
+
+.sidebar-user-role{color:rgba(102,126,234,.7);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+
+.sidebar-logout{width:100%;margin-top:12px;padding:9px;border-radius:10px;background:linear-gradient(135deg,rgba(244,67,54,.15),rgba(255,107,107,.15));border:2px solid rgba(244,67,54,.25);color:#FFB6B6;font-size:11.5px;cursor:pointer;font-weight:700;transition:all .2s}
+
+.sidebar-logout:hover{background:linear-gradient(135deg,rgba(244,67,54,.25),rgba(255,107,107,.25));color:#FF6B6B}
+
+.main{flex:1;height:100vh;display:flex;flex-direction:column;background:linear-gradient(135deg,#f5f7fa 0%,#e8eef7 25%,#f0e6ff 50%,#e0f7ff 75%,#e0ffe8 100%);min-width:0;overflow:hidden}
+
+.topbar{background:linear-gradient(90deg,#667eea 0%,#764ba2 25%,#f093fb 50%,#4ECDC4 75%,#FF6B6B 100%);padding:18px 26px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 6px 20px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.2);border-bottom:3px solid rgba(255,255,255,.1)}
+
+.topbar-title{font-size:19px;font-weight:800;color:white;letter-spacing:-.3px;text-shadow:0 2px 4px rgba(0,0,0,.2)}
+
+.topbar-subtitle{font-size:11px;color:rgba(255,255,255,.85);margin-top:4px;display:flex;align-items:center;gap:8px}
+
+.topbar-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.9);animation:pulse 2s ease-in-out infinite;box-shadow:0 0 10px rgba(255,255,255,.5)}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.content{flex:1;overflow-y:auto;padding:24px 28px;background:linear-gradient(135deg,#f5f7fa 0%,#e8eef7 25%,#f0e6ff 50%,#e0f7ff 75%,#e0ffe8 100%)}
+
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+
+.stat-card{background:white;border:2px solid;border-radius:15px;padding:18px;transition:all .3s;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.08)}
+
+.stat-card:nth-child(1){border-color:#667eea;background:linear-gradient(135deg,#fff 0%,rgba(102,126,234,.05) 100%)}
+.stat-card:nth-child(1)::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:50%;opacity:.1}
+
+.stat-card:nth-child(2){border-color:#1976d2;background:linear-gradient(135deg,#fff 0%,rgba(25,118,210,.05) 100%)}
+.stat-card:nth-child(2)::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:linear-gradient(135deg,#1976d2,#1565c0);border-radius:50%;opacity:.1}
+
+.stat-card:nth-child(3){border-color:#f57c00;background:linear-gradient(135deg,#fff 0%,rgba(245,124,0,.05) 100%)}
+.stat-card:nth-child(3)::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:linear-gradient(135deg,#f57c00,#e65100);border-radius:50%;opacity:.1}
+
+.stat-card:nth-child(4){border-color:#6a1b9a;background:linear-gradient(135deg,#fff 0%,rgba(106,27,154,.05) 100%)}
+.stat-card:nth-child(4)::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:linear-gradient(135deg,#6a1b9a,#6522D4);border-radius:50%;opacity:.1}
+
+.stat-card:nth-child(5){border-color:#388e3c;background:linear-gradient(135deg,#fff 0%,rgba(56,142,60,.05) 100%)}
+.stat-card:nth-child(5)::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:linear-gradient(135deg,#388e3c,#2e7d32);border-radius:50%;opacity:.1}
+
+.stat-card:hover{transform:translateY(-5px);box-shadow:0 8px 25px rgba(0,0,0,.12)}
+
+.stat-value{font-size:32px;font-weight:900;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;position:relative;z-index:1}
+
+.stat-label{font-size:11px;color:#666;font-weight:700;text-transform:uppercase;letter-spacing:.4px;position:relative;z-index:1}
+
+.position-card{background:white;border:2px solid #e0e6f2;border-radius:15px;padding:20px;margin-bottom:16px;transition:all .3s;box-shadow:0 4px 15px rgba(0,0,0,.08);border-left:5px solid;position:relative;overflow:hidden}
+
+.position-card::before{content:'';position:absolute;top:0;right:0;width:150px;height:150px;background:radial-gradient(circle,rgba(240,147,251,.08) 0%,transparent 70%);border-radius:50%;transform:translate(30%,-30%)}
+
+.position-card:nth-child(odd){border-left-color:#667eea}
+.position-card:nth-child(even){border-left-color:#f093fb}
+
+.position-card:hover{transform:translateY(-4px);box-shadow:0 8px 25px rgba(0,0,0,.12);border-color:#667eea}
+
+.badge{display:inline-block;padding:5px 12px;border-radius:14px;font-size:10px;font-weight:700;position:relative;z-index:1}
+
+.badge-open{background:linear-gradient(135deg,#e3f2fd,#bbdefb);color:#1565c0;border:1px solid #90caf9}
+.badge-closed{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);color:#2e7d32;border:1px solid #81c784}
+.badge-interview,.badge-interviewing{background:linear-gradient(135deg,#fff3e0,#ffe0b2);color:#e65100;border:1px solid #ffcc80}
+.badge-selected{background:linear-gradient(135deg,#f3e5f5,#e1bee7);color:#6a1b9a;border:1px solid #ce93d8}
+.badge-joined{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);color:#2e7d32;border:1px solid #81c784}
+
+.btn{padding:10px 18px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .2s;background:linear-gradient(135deg,#667eea,#764ba2);color:white;box-shadow:0 4px 12px rgba(102,126,234,.3)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(102,126,234,.4)}
+
+.btn-sm{padding:6px 12px;font-size:11px}
+.btn-danger{background:linear-gradient(135deg,#f44336,#d32f2f)}
+.btn-success{background:linear-gradient(135deg,#4caf50,#388e3c)}
+
+.empty-state{text-align:center;padding:80px 30px;color:#999}
+
+.modal-overlay{position:fixed;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.6),rgba(0,0,0,.4));display:none;align-items:center;justify-content:center;z-index:40;backdrop-filter:blur(5px)}
+
+.modal-box{background:white;border-radius:18px;padding:32px;max-width:520px;width:90%;box-shadow:0 25px 70px rgba(0,0,0,.4);border:2px solid rgba(102,126,234,.1);position:relative;overflow:hidden;max-height:90vh;overflow-y:auto}
+
+.modal-box::before{content:'';position:absolute;top:-50px;right:-50px;width:150px;height:150px;background:linear-gradient(135deg,#667eea,#f093fb);border-radius:50%;opacity:.1}
+
+.modal-title{font-size:20px;font-weight:800;color:#1a1a1a;margin-bottom:22px;position:relative;z-index:1;background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.form-group{margin-bottom:16px;position:relative;z-index:1}
+
+.form-label{display:block;font-size:11px;font-weight:700;color:#1a1a1a;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px}
+
+.form-input,.form-select{width:100%;padding:12px 14px;border:2px solid #e0e6f2;border-radius:11px;font-size:13px;color:#1a1a1a;outline:none;transition:all .2s;background:#f9fbff}
+
+.form-input:focus,.form-select:focus{border-color:#667eea;box-shadow:0 0 0 4px rgba(102,126,234,.1)}
+
+.form-actions{display:flex;gap:11px;margin-top:26px;position:relative;z-index:1}
+
+.form-actions button{flex:1;padding:12px;border:none;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+
+.form-actions .btn-cancel{background:#f0f0f0;color:#1a1a1a}
+
+.form-actions .btn-submit{background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);color:white;box-shadow:0 6px 20px rgba(102,126,234,.35)}
+
+.form-actions .btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(102,126,234,.45)}
+
+.db-status{position:fixed;bottom:24px;right:24px;background:white;padding:13px 18px;border-radius:12px;font-size:11px;font-weight:700;border:2px solid #e0e6f2;box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:30}
+
+.db-status.online{border-color:#4caf50;background:linear-gradient(135deg,#fff 0%,rgba(76,175,80,.05) 100%)}
+.db-status.online::before{content:'●';color:#4caf50;margin-right:8px}
+
+.db-status.offline{border-color:#f44336;background:linear-gradient(135deg,#fff 0%,rgba(244,67,54,.05) 100%)}
+.db-status.offline::before{content:'●';color:#f44336;margin-right:8px}
+
+.credit{text-align:center;font-size:9px;color:#999;margin-top:20px;padding-top:15px;border-top:1px solid #e0e0e0;position:relative;z-index:1}
+
+.workflow-status{background:linear-gradient(135deg,rgba(102,126,234,.1),rgba(240,147,251,.1));border:2px solid #e0e6f2;border-radius:12px;padding:14px;margin-bottom:16px;font-size:12px;color:#666}
+
+/* PROGRESS STEPPER (Nilay's joining flow) */
+.stepper{display:flex;align-items:center;margin:16px 0}
+.step{flex:1;text-align:center;position:relative}
+.step-circle{width:32px;height:32px;border-radius:50%;background:#e0e6f2;color:#999;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin:0 auto 6px;position:relative;z-index:2;transition:all .3s}
+.step.done .step-circle{background:linear-gradient(135deg,#4caf50,#388e3c);color:#fff;box-shadow:0 4px 12px rgba(76,175,80,.4)}
+.step.current .step-circle{background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);color:#fff;box-shadow:0 0 0 4px rgba(102,126,234,.2)}
+.step-label{font-size:9.5px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.3px}
+.step.done .step-label,.step.current .step-label{color:#1a1a1a}
+.step::before{content:'';position:absolute;top:16px;left:-50%;width:100%;height:3px;background:#e0e6f2;z-index:1}
+.step:first-child::before{display:none}
+.step.done::before{background:linear-gradient(90deg,#4caf50,#388e3c)}
+
+.formalities-checklist{background:#f9fbff;border:2px solid #e0e6f2;border-radius:12px;padding:14px;margin:12px 0}
+.formality-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef1f8;font-size:12.5px;font-weight:600;color:#333}
+.formality-row:last-child{border-bottom:none}
+.formality-row input[type=checkbox]{width:18px;height:18px;accent-color:#667eea;cursor:pointer}
+
+.assign-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:10px;font-weight:700;padding:4px 10px;border-radius:10px;background:linear-gradient(135deg,#e3f2fd,#bbdefb);color:#1565c0;border:1px solid #90caf9}
+.tag.leader{background:linear-gradient(135deg,#f3e5f5,#e1bee7);color:#6a1b9a;border-color:#ce93d8}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;background:white;border:2px solid #e0e6f2;border-radius:14px;padding:14px;box-shadow:0 4px 15px rgba(0,0,0,.05)}
+.filter-bar select,.filter-bar input{padding:9px 12px;border:2px solid #e0e6f2;border-radius:9px;font-size:12px;font-weight:600;color:#333;outline:none;min-width:150px}
+.filter-bar select:focus,.filter-bar input:focus{border-color:#667eea}
+
+/* REPORTS TABLE */
+.report-table{width:100%;border-collapse:collapse;background:white;border-radius:14px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.08);border:2px solid #e0e6f2}
+.report-table th{background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:12px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.report-table td{padding:12px 14px;border-bottom:1px solid #f0f0f0;font-size:13px;font-weight:600;color:#333}
+.report-table tr:last-child td{border-bottom:none}
+.report-table tr:hover{background:#f9fbff}
+
+@media(max-width:768px){.sidebar{width:70px}.stat-grid{grid-template-columns:repeat(2,1fr)}.login-card{width:90%;max-width:400px;padding:40px 30px}}
+</style>
+</head>
+<body>
+
+<div id="load">
+  <div class="spinner"></div>
+  <div id="load-msg">🚀 Loading Portal...</div>
+</div>
+
+<div id="storage-setup" style="display:none;position:fixed;inset:0;z-index:55;align-items:center;justify-content:center;background:linear-gradient(135deg,#667eea 0%,#764ba2 20%,#f093fb 40%,#4ECDC4 60%,#FF6B6B 80%,#FFE66D 100%);background-size:400% 400%;animation:bgShift 10s ease infinite">
+  <div class="login-card" style="width:480px">
+    <div class="login-header">
+      <div class="login-logo">RHS</div>
+      <h1 class="login-title">Connect Shared Storage</h1>
+      <p class="login-tagline">All positions, interviews & joining formalities sync live.<br>Turso stores everything with <span class="tagline-highlight">UNLIMITED storage</span>.</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="login-form-group">
+      <label class="login-label">Portal Code</label>
+      <input type="text" class="login-input" id="portal-code-in" placeholder="Paste the Portal Code given by Admin…">
+    </div>
+    <button class="login-btn" onclick="connectExistingPortal()">🔗 Connect & Open Portal</button>
+    <div class="login-error" id="setup-error"></div>
+
+    <div class="divider"></div>
+    <div style="text-align:center">
+      <p style="font-size:11px;color:#999;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px">Admin / First-Time Setup</p>
+      <button class="login-btn" style="background:linear-gradient(135deg,#4ECDC4,#667eea)" onclick="setupNewPortal()">✨ Create New Shared Storage</button>
+    </div>
+    <div class="credit">Built by Gaurav Patil</div>
+  </div>
+</div>
+
+<div id="login-wrapper">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">RHS</div>
+      <h1 class="login-title">RHS Portal</h1>
+      <p class="login-tagline">
+        Streamline Your <span class="tagline-highlight">Recruitment</span> Journey<br>
+        Powered by <span class="tagline-highlight">Reliable HR Solutions</span>
+      </p>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <form onsubmit="doLogin(event)">
+      <div class="login-form-group">
+        <label class="login-label">Employee ID</label>
+        <input type="text" class="login-input" id="emp-id" placeholder="e.g., RHSL01" required autofocus>
+      </div>
+      
+      <div class="login-form-group">
+        <label class="login-label">Password</label>
+        <input type="password" class="login-input" id="emp-pw" placeholder="Enter password" required>
+      </div>
+      
+      <button type="submit" class="login-btn">Sign In</button>
+      <div class="login-error" id="login-error"></div>
+    </form>
+    
+    <div class="credit">Built by Gaurav Patil</div>
+  </div>
+</div>
+
+<div id="portal">
+  <div class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo">RHS</div>
+    </div>
+    <div class="sidebar-nav" id="sidebar-nav"></div>
+    <div class="sidebar-user" id="sidebar-user"></div>
+    <div style="text-align:center;padding:10px;font-size:9px;color:rgba(255,255,255,.25);font-weight:600">Built by Gaurav Patil</div>
+  </div>
+  
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="page-title">Dashboard</div>
+        <div class="topbar-subtitle">
+          <span class="topbar-dot"></span>
+          <span id="page-subtitle">Real-time overview</span>
+        </div>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<div class="db-status" id="db-status" onclick="connectStorage()" title="Click to connect shared storage" style="cursor:pointer">
+  <span id="db-status-text">Connecting...</span>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   STORAGE CONNECTION — Direct Turso (libsql client), same pattern
+   as your Kit Portal file. Every user enters the same Portal Code
+   once; after that, all data auto-saves and stays in sync for
+   everyone who opens this page.
+═══════════════════════════════════════════════════════ */
+const TURSO_URL = 'libsql://coordination-gauravpatil25.aws-ap-south-1.turso.io';
+const TURSO_TOKEN = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3ODcxMTY3ODcsImlkIjoiMDE5ZmZlODQtZTkwMS03MzFjLWJhZDMtNjRlN2E1OTU5YzhmIiwia2lkIjoiVXUxNi16MFBrbC1RTnF0LTliV0s5S0J2cVB4Smx1NWRNcFpReFFvcnhYQSIsInJpZCI6IjUyNWMzMWFiLWM3NGEtNGRlOC04NjQ4LTAwMmQxYmJhMmM5MiJ9.WTvSxOg35aC_jKgX96_R57R6VyMlPuV0ZYYzGKVZ84REaz8ziA_StPH1VmhlEn4z0l5MQ1GSi6YoDhaDG60hDw';
+const LS_KEY = 'rhs_portal_code';
+
+let tursoClient = null;
+let binId = null;
+let TURSO = { online: false };
+
+async function initTurso() {
+  if (tursoClient) return;
+  try {
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@libsql/client@latest/+esm');
+    tursoClient = createClient({ url: TURSO_URL, authToken: TURSO_TOKEN });
+    await tursoClient.execute(`CREATE TABLE IF NOT EXISTS rhs_portal_data (bin_id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at TEXT)`);
+    console.log('✓ Turso connected');
+  } catch (e) {
+    console.log('Turso init error:', e.message);
+    tursoClient = null;
+  }
+}
+
+function updateDBStatus(online) {
+  const el = document.getElementById('db-status');
+  const txt = document.getElementById('db-status-text');
+  if (online) {
+    el.className = 'db-status online';
+    txt.textContent = '● Shared Storage Connected';
+  } else {
+    el.className = 'db-status offline';
+    txt.textContent = '● Offline — Click to Reconnect';
+  }
+}
+
+function connectStorage() {
+  if (binId) {
+    const choice = prompt('Your Portal Code (share this with your team):\n\n' + binId + '\n\nType "disconnect" and press OK to disconnect this browser, or just press Cancel to close.');
+    if (choice && choice.trim().toLowerCase() === 'disconnect') {
+      localStorage.removeItem(LS_KEY);
+      location.reload();
+    }
+  } else {
+    location.reload();
+  }
+}
+
+/* Create a brand-new shared storage space (Admin does this ONCE) */
+async function setupNewPortal() {
+  const errEl = document.getElementById('setup-error');
+  errEl.style.display = 'none';
+  try {
+    await initTurso();
+    if (!tursoClient) { errEl.textContent = '❌ Could not connect to Turso. Check internet.'; errEl.style.display = 'block'; return; }
+    binId = Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+    const initialData = { positions: [], nextId: 10, updatedAt: new Date().toISOString() };
+    await tursoClient.execute({
+      sql: `INSERT INTO rhs_portal_data (bin_id, data, updated_at) VALUES (?, ?, ?)`,
+      args: [binId, JSON.stringify(initialData), initialData.updatedAt]
+    });
+    localStorage.setItem(LS_KEY, binId);
+    APP.positions = [];
+    APP.nextId = 10;
+    TURSO.online = true;
+    alert('✅ Shared Storage Created!\n\nYour Portal Code:\n' + binId + '\n\nShare this code with your team — everyone needs to enter it once to connect to the same data.');
+    document.getElementById('storage-setup').style.display = 'none';
+    document.getElementById('login-wrapper').style.display = 'flex';
+    updateDBStatus(true);
+  } catch (e) {
+    errEl.textContent = '❌ Setup failed: ' + e.message;
+    errEl.style.display = 'block';
+  }
+}
+
+/* Connect using a Portal Code someone else already created */
+async function connectExistingPortal() {
+  const code = document.getElementById('portal-code-in').value.trim().toUpperCase();
+  const errEl = document.getElementById('setup-error');
+  errEl.style.display = 'none';
+  if (!code) { errEl.textContent = '❌ Please enter the Portal Code.'; errEl.style.display = 'block'; return; }
+  try {
+    await initTurso();
+    if (!tursoClient) { errEl.textContent = '❌ Could not connect to Turso. Check internet.'; errEl.style.display = 'block'; return; }
+    const result = await tursoClient.execute({ sql: `SELECT data FROM rhs_portal_data WHERE bin_id = ?`, args: [code] });
+    if (!result.rows || result.rows.length === 0) { errEl.textContent = '❌ Portal Code not found.'; errEl.style.display = 'block'; return; }
+    const data = JSON.parse(result.rows[0].data);
+    APP.positions = data.positions || [];
+    APP.nextId = data.nextId || 10;
+    binId = code;
+    localStorage.setItem(LS_KEY, binId);
+    TURSO.online = true;
+    document.getElementById('storage-setup').style.display = 'none';
+    document.getElementById('login-wrapper').style.display = 'flex';
+    updateDBStatus(true);
+  } catch (e) {
+    errEl.textContent = '❌ Connection failed: ' + e.message;
+    errEl.style.display = 'block';
+  }
+}
+
+/* AUTO-SAVE (debounced 800ms, same as Kit Portal) */
+let saveTimeout;
+function autoSaveData() {
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(saveData, 800);
+}
+
+async function saveData() {
+  const data = { positions: APP.positions, nextId: APP.nextId, updatedAt: new Date().toISOString() };
+  localStorage.setItem('rhs_cache', JSON.stringify(data));
+  if (!binId) return;
+  try {
+    await initTurso();
+    if (tursoClient) {
+      await tursoClient.execute({
+        sql: `UPDATE rhs_portal_data SET data = ?, updated_at = ? WHERE bin_id = ?`,
+        args: [JSON.stringify(data), data.updatedAt, binId]
+      });
+      TURSO.online = true;
+      updateDBStatus(true);
+    }
+  } catch (e) {
+    TURSO.online = false;
+    updateDBStatus(false);
+    console.warn('Save failed, kept in local cache:', e.message);
+  }
+}
+
+async function loadCloud() {
+  if (!binId) return;
+  try {
+    await initTurso();
+    if (tursoClient) {
+      const result = await tursoClient.execute({ sql: `SELECT data FROM rhs_portal_data WHERE bin_id = ?`, args: [binId] });
+      if (result.rows && result.rows.length > 0) {
+        const data = JSON.parse(result.rows[0].data);
+        APP.positions = data.positions || [];
+        APP.nextId = data.nextId || 10;
+        TURSO.online = true;
+        updateDBStatus(true);
+        return;
+      }
+    }
+  } catch (e) {
+    TURSO.online = false;
+    updateDBStatus(false);
+  }
+  const cached = localStorage.getItem('rhs_cache');
+  if (cached) {
+    const data = JSON.parse(cached);
+    APP.positions = data.positions || [];
+    APP.nextId = data.nextId || 10;
+  }
+}
+
+const USERS = [
+  {id:'RHSL01',name:'Kishori Khude',role:'leader',pass:'KK2024Leader'},
+  {id:'RHS001',name:'Roshni Pawar',role:'recruiter',pass:'RP2024Rhs'},
+  {id:'RHS002',name:'Dnyaneshwari Karade',role:'recruiter',pass:'DK2024Rhs'},
+  {id:'RHS003',name:'Vaishnavi Dumbre',role:'recruiter',pass:'VD2024Rhs'},
+  {id:'RHSN01',name:'Nilay Chawhale',role:'joining',pass:'NC2024Join'},
+];
+
+const DEMO_POS = [];
+
+const FORMALITY_ITEMS = [
+  {key:'offerLetter', label:'Offer Letter Issued'},
+  {key:'appointmentLetter', label:'Appointment Letter'},
+  {key:'docVerification', label:'Document Verification'},
+  {key:'idProof', label:'ID Proof Collected'},
+  {key:'bankDetails', label:'Bank Details Collected'},
+];
+
+const APP = { user:null, tab:'dashboard', positions:[], nextId:10, filters:{recruiter:'',status:'',search:''} };
+
+const Helper = {
+  initials: n => (n||'?').split(' ').map(w=>w[0]).join('').toUpperCase(),
+  today: () => new Date().toISOString().split('T')[0],
+  formatDate: d => !d ? '—' : new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),
+};
+
+async function init() {
+  document.getElementById('load-msg').textContent = '📊 Connecting to storage...';
+  await initTurso();
+  binId = localStorage.getItem(LS_KEY);
+  document.getElementById('load').style.display = 'none';
+  if (!binId) {
+    document.getElementById('storage-setup').style.display = 'flex';
+  } else {
+    await loadCloud();
+    document.getElementById('login-wrapper').style.display = 'flex';
+    updateDBStatus(TURSO.online);
+  }
+}
+
+function doLogin(e) {
+  e.preventDefault();
+  const id = document.getElementById('emp-id').value.trim().toUpperCase();
+  const pw = document.getElementById('emp-pw').value.trim();
+  const user = USERS.find(x => x.id === id && x.pass === pw);
+  const errEl = document.getElementById('login-error');
+  
+  if (!user) {
+    errEl.textContent = '❌ Invalid ID or Password';
+    errEl.style.display = 'block';
+    document.getElementById('emp-pw').value = '';
+    return;
+  }
+  
+  errEl.style.display = 'none';
+  APP.user = user;
+  APP.tab = user.role === 'joining' ? 'joining' : user.role === 'leader' ? 'dashboard' : 'positions';
+  document.getElementById('login-wrapper').style.display = 'none';
+  document.getElementById('portal').style.display = 'flex';
+  render();
+}
+
+function doLogout() {
+  APP.user = null;
+  document.getElementById('portal').style.display = 'none';
+  document.getElementById('login-wrapper').style.display = 'flex';
+  document.getElementById('emp-id').value = '';
+  document.getElementById('emp-pw').value = '';
+}
+
+function render() {
+  if (!APP.user) return;
+  renderNav();
+  renderUser();
+  renderContent();
+}
+
+function renderNav() {
+  let tabs = [];
+  
+  if (APP.user.role === 'leader') {
+    tabs = [{id:'dashboard',icon:'📊',label:'Dashboard'},{id:'positions',icon:'⊕',label:'Positions'},{id:'interviews',icon:'🗓️',label:'Interviews'},{id:'joining',icon:'✓',label:'Joining'},{id:'reports',icon:'📈',label:'Reports'}];
+  } else if (APP.user.role === 'recruiter') {
+    tabs = [{id:'positions',icon:'⊕',label:'My Positions'},{id:'interviews',icon:'🗓️',label:'Interviews'}];
+  } else if (APP.user.role === 'joining') {
+    tabs = [{id:'joining',icon:'✓',label:'Joining & Formalities'}];
+  }
+  
+  document.getElementById('sidebar-nav').innerHTML = `<div class="sidebar-section">Navigation</div>${tabs.map(t=>`<button class="sidebar-item ${APP.tab===t.id?'active':''}" onclick="switchTab('${t.id}')"><span class="sidebar-icon">${t.icon}</span><span>${t.label}</span></button>`).join('')}`;
+}
+
+function renderUser() {
+  const initials = Helper.initials(APP.user.name);
+  const codeBox = APP.user.role === 'leader' ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)"><div style="font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;font-weight:700;margin-bottom:4px">Portal Code (share with team)</div><div style="font-size:11px;color:#FFE66D;font-weight:800;cursor:pointer" onclick="copyPortalCode()" title="Click to copy">${binId || '—'} 📋</div></div>` : '';
+  document.getElementById('sidebar-user').innerHTML = `<div class="sidebar-user-card"><div class="sidebar-user-avatar">${initials}</div><div class="sidebar-user-name">${APP.user.name}</div><div class="sidebar-user-role">${APP.user.role}</div>${codeBox}<button class="sidebar-logout" onclick="doLogout()">Sign Out</button></div>`;
+}
+
+function copyPortalCode() {
+  if (!binId) return;
+  navigator.clipboard.writeText(binId).then(() => alert('✅ Portal Code copied: ' + binId));
+}
+
+function renderContent() {
+  const titles = {
+    dashboard:['Dashboard','Overview'],
+    positions:['Positions',APP.user.role==='leader'?'Add & Manage':'My Positions'],
+    interviews:['Interviews','Schedule & Track'],
+    joining:['Joining & Formalities','Offers & Onboarding'],
+    reports:['Reports','Recruiter performance & search']
+  };
+  const [t,s] = titles[APP.tab] || ['',''];
+  document.getElementById('page-title').textContent = t;
+  document.getElementById('page-subtitle').textContent = s;
+  
+  let html = '';
+  if (APP.tab === 'dashboard' && APP.user.role === 'leader') html = renderDashboard();
+  else if (APP.tab === 'positions') html = renderPositions();
+  else if (APP.tab === 'interviews') html = renderInterviews();
+  else if (APP.tab === 'joining') html = renderJoining();
+  else if (APP.tab === 'reports') html = renderReports();
+  
+  document.getElementById('content').innerHTML = html;
+}
+
+function recruiterName(id) {
+  const u = USERS.find(u => u.id === id);
+  return u ? u.name : '—';
+}
+
+function renderFilterBar(includeStatusOptions) {
+  const recruiters = USERS.filter(u => u.role === 'recruiter');
+  return `
+    <div class="filter-bar">
+      <input type="text" placeholder="🔍 Search employee or position..." value="${APP.filters.search}" oninput="setFilter('search',this.value)">
+      <select onchange="setFilter('recruiter',this.value)">
+        <option value="">All Recruiters</option>
+        ${recruiters.map(r => `<option value="${r.id}" ${APP.filters.recruiter===r.id?'selected':''}>${r.name}</option>`).join('')}
+      </select>
+      ${includeStatusOptions ? `
+      <select onchange="setFilter('status',this.value)">
+        <option value="">All Status</option>
+        <option value="open" ${APP.filters.status==='open'?'selected':''}>Open</option>
+        <option value="interviewing" ${APP.filters.status==='interviewing'?'selected':''}>Interviewing</option>
+        <option value="selected" ${APP.filters.status==='selected'?'selected':''}>Selected</option>
+        <option value="closed" ${APP.filters.status==='closed'?'selected':''}>Closed</option>
+      </select>` : ''}
+      ${(APP.filters.search||APP.filters.recruiter||APP.filters.status) ? `<button class="btn btn-sm" onclick="clearFilters()">Clear</button>` : ''}
+    </div>
+  `;
+}
+
+function setFilter(key, val) {
+  APP.filters[key] = val;
+  render();
+}
+
+function clearFilters() {
+  APP.filters = {recruiter:'',status:'',search:''};
+  render();
+}
+
+function applyFilters(positions) {
+  let out = positions;
+  if (APP.filters.recruiter) out = out.filter(p => p.recruiterId === APP.filters.recruiter);
+  if (APP.filters.status) out = out.filter(p => p.status === APP.filters.status);
+  if (APP.filters.search) {
+    const q = APP.filters.search.toLowerCase();
+    out = out.filter(p =>
+      p.title.toLowerCase().includes(q) ||
+      (p.company||'').toLowerCase().includes(q) ||
+      (p.candidates||[]).some(c => c.name.toLowerCase().includes(q))
+    );
+  }
+  return out;
+}
+
+function renderDashboard() {
+  const total = APP.positions.length;
+  const open = APP.positions.filter(p => p.status === 'open').length;
+  const int = APP.positions.filter(p => p.status === 'interviewing').length;
+  const sel = APP.positions.filter(p => p.status === 'selected').length;
+  const closed = APP.positions.filter(p => p.status === 'closed').length;
+
+  let selectedEmps = [];
+  APP.positions.forEach(p => {
+    (p.candidates || []).forEach(c => {
+      if (['offer_sent','accepted','formalities','joined'].includes(c.status)) {
+        selectedEmps.push({...c, posId: p.id, posTitle: p.title, posCompany: p.company, recruiterId: p.recruiterId});
+      }
+    });
+  });
+
+  const statusLabel = {offer_sent:'Offer Sent', accepted:'Accepted', formalities:'Formalities', joined:'Joined'};
+  const statusBadgeClass = {offer_sent:'selected', accepted:'selected', formalities:'selected', joined:'joined'};
+
+  const empListHtml = selectedEmps.length ? selectedEmps.map(c => `
+    <div class="position-card">
+      <div style="display:flex;justify-content:space-between;align-items:start">
+        <div>
+          <div style="font-size:14px;font-weight:700">${c.name}</div>
+          <div style="font-size:12px;color:#667eea;font-weight:700;margin-top:3px">🏢 ${c.posCompany||'—'} · ${c.posTitle}</div>
+          <div style="font-size:12px;color:#666;margin-top:2px">📞 ${c.contact||'—'} &nbsp;|&nbsp; 📅 Joining: ${Helper.formatDate(c.joiningDate)}</div>
+          <div class="assign-tags">
+            <span class="tag">Recruiter: ${recruiterName(c.recruiterId)}</span>
+            <span class="tag leader">Nilay: Joining Officer</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge badge-${statusBadgeClass[c.status]}">${statusLabel[c.status]}</span>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:2px solid #f0f0f0;display:flex;justify-content:flex-end">
+        <button class="btn btn-sm btn-danger" onclick="deleteCandidateRecord('${c.posId}','${c.id}')">🗑 Remove</button>
+      </div>
+    </div>
+  `).join('') : '<div class="empty-state">No selected employees yet.</div>';
+
+  return `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Total</div></div>
+      <div class="stat-card"><div class="stat-value">${open}</div><div class="stat-label">Open</div></div>
+      <div class="stat-card"><div class="stat-value">${int}</div><div class="stat-label">Interviewing</div></div>
+      <div class="stat-card"><div class="stat-value">${sel}</div><div class="stat-label">Selected</div></div>
+      <div class="stat-card"><div class="stat-value">${closed}</div><div class="stat-label">Closed</div></div>
+    </div>
+    <div style="margin-bottom:16px"><button class="btn" onclick="openAddPos()">+ Add Position</button></div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:12px">👤 Selected Employees (stays here until you remove it)</div>
+    ${empListHtml}
+  `;
+}
+
+function deleteCandidateRecord(posId, candId) {
+  if (!confirm('Remove this employee record permanently?')) return;
+  const pos = APP.positions.find(p => p.id === posId);
+  if (!pos) return;
+  pos.candidates = (pos.candidates || []).filter(c => c.id !== candId);
+  autoSaveData();
+  render();
+}
+
+function renderPositions() {
+  let pos = APP.positions;
+  
+  if (APP.user.role === 'recruiter') {
+    pos = pos.filter(p => p.recruiterId === APP.user.id);
+  }
+  
+  const filterBar = APP.user.role === 'leader' ? renderFilterBar(true) : '';
+  if (APP.user.role === 'leader') pos = applyFilters(pos);
+  
+  const addBtn = APP.user.role === 'leader' ? `<div style="margin-bottom:16px"><button class="btn" onclick="openAddPos()">+ Add Position</button></div>` : '';
+  
+  if (!pos.length) return filterBar + addBtn + '<div class="empty-state">No positions found.</div>';
+  
+  const statusLabel2 = {interview:'Interview', rejected:'Rejected', offer_sent:'Offer Sent', accepted:'Accepted', formalities:'Formalities', joined:'Joined', not_joined:'Not Joined'};
+
+  const cards = pos.map(p => {
+    const recruiter = USERS.find(u => u.id === p.recruiterId);
+    const status_badge = `<span class="badge badge-${p.status}">${p.status}</span>`;
+    
+    let actions = '';
+    if (APP.user.role === 'leader') {
+      actions = `<button class="btn btn-sm btn-danger" onclick="deletePos('${p.id}')">Delete</button>`;
+    } else if (APP.user.role === 'recruiter') {
+      actions = `<button class="btn btn-sm" onclick="openAddInt('${p.id}')">+ Interview</button>`;
+    }
+
+    const candList = (p.candidates || []).length ? `
+      <div style="margin-top:10px;padding-top:10px;border-top:2px solid #f0f0f0">
+        ${p.candidates.map(c => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12px">
+            <span style="font-weight:600">${c.name}</span>
+            <span class="badge badge-${['joined'].includes(c.status)?'joined':['offer_sent','accepted','formalities'].includes(c.status)?'selected':c.status==='interview'?'interview':'closed'}">${statusLabel2[c.status]||c.status}</span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+    
+    return `
+      <div class="position-card">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div>
+            <div style="font-size:15px;font-weight:700">${p.title}</div>
+            <div style="font-size:12px;color:#667eea;font-weight:700;margin-top:3px">🏢 ${p.company || '—'}</div>
+            <div style="font-size:11px;color:#666;margin-top:2px">Openings: ${p.openings}</div>
+            <div class="assign-tags">
+              <span class="tag">Recruiter: ${recruiter?.name || 'N/A'}</span>
+              <span class="tag leader">Leader: Kishori Khude</span>
+            </div>
+          </div>
+          <div>${status_badge}</div>
+        </div>
+        <div style="margin-top:14px;padding-top:12px;border-top:2px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:12px;font-weight:600">Candidates: ${p.candidates ? p.candidates.length : 0}</div>
+          ${actions}
+        </div>
+        ${candList}
+      </div>
+    `;
+  }).join('');
+  
+  return filterBar + addBtn + cards;
+}
+
+function renderInterviews() {
+  let interviews = [];
+  
+  APP.positions.forEach(p => {
+    if (p.candidates) {
+      p.candidates.forEach(c => {
+        const visible = APP.user.role === 'leader' || (APP.user.role === 'recruiter' && p.recruiterId === APP.user.id);
+        if (c.status === 'interview' && visible) {
+          interviews.push({...c, posId: p.id, posTitle: p.title, posCompany: p.company, recruiterId: p.recruiterId});
+        }
+      });
+    }
+  });
+  
+  const filterBar = APP.user.role === 'leader' ? renderFilterBar(false) : '';
+  if (APP.user.role === 'leader' && APP.filters.recruiter) interviews = interviews.filter(c => c.recruiterId === APP.filters.recruiter);
+  if (APP.user.role === 'leader' && APP.filters.search) {
+    const q = APP.filters.search.toLowerCase();
+    interviews = interviews.filter(c => c.name.toLowerCase().includes(q) || c.posTitle.toLowerCase().includes(q));
+  }
+  
+  if (!interviews.length) return filterBar + '<div class="empty-state">No interviews scheduled.</div>';
+  
+  const cards = interviews.map(c => `
+    <div class="position-card">
+      <div style="font-size:14px;font-weight:700">${c.name}</div>
+      <div style="font-size:12px;color:#666;margin-top:4px">📞 ${c.contact || '—'}</div>
+      <div style="font-size:12px;color:#666">📅 ${Helper.formatDate(c.interviewDate)}</div>
+      <div style="font-size:12px;color:#667eea;font-weight:700">🏢 ${c.posCompany||'—'} · ${c.posTitle}</div>
+      <div class="assign-tags"><span class="tag">Recruiter: ${recruiterName(c.recruiterId)}</span><span class="tag leader">Leader: Kishori Khude</span></div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn btn-sm btn-success" onclick="selectCandidate('${c.posId}','${c.id}')">✓ Select</button>
+        <button class="btn btn-sm btn-danger" onclick="rejectCandidate('${c.posId}','${c.id}')">✕ Reject</button>
+      </div>
+    </div>
+  `).join('');
+  
+  return filterBar + cards;
+}
+
+const JOIN_STEPS = [
+  {key:'offer_sent', label:'Offer Sent'},
+  {key:'accepted', label:'Accepted'},
+  {key:'formalities', label:'Formalities'},
+  {key:'joined', label:'Joined'}
+];
+
+function renderJoining() {
+  let joining = [];
+  
+  APP.positions.forEach(p => {
+    if (p.candidates) {
+      p.candidates.forEach(c => {
+        if (['offer_sent','accepted','formalities','joined'].includes(c.status)) {
+          joining.push({...c, posId: p.id, posTitle: p.title, posCompany: p.company, recruiterId: p.recruiterId});
+        }
+      });
+    }
+  });
+  
+  const filterBar = renderFilterBar(false);
+  
+  if (APP.filters.recruiter) joining = joining.filter(c => c.recruiterId === APP.filters.recruiter);
+  if (APP.filters.search) {
+    const q = APP.filters.search.toLowerCase();
+    joining = joining.filter(c => c.name.toLowerCase().includes(q) || c.posTitle.toLowerCase().includes(q));
+  }
+  
+  if (!joining.length) return filterBar + '<div class="empty-state">No candidates in the joining pipeline right now.</div>';
+  
+  const cards = joining.map(c => {
+    const stepIdx = JOIN_STEPS.findIndex(s => s.key === c.status);
+    const recruiter = USERS.find(u => u.id === c.recruiterId);
+    
+    const stepperHtml = `
+      <div class="stepper">
+        ${JOIN_STEPS.map((s,i) => `
+          <div class="step ${i < stepIdx ? 'done' : i === stepIdx ? 'current' : ''}">
+            <div class="step-circle">${i < stepIdx ? '✓' : i+1}</div>
+            <div class="step-label">${s.label}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    
+    let checklistHtml = '';
+    let nextBtn = '';
+    
+    if (c.status === 'offer_sent') {
+      nextBtn = `<button class="btn btn-sm btn-success" onclick="advanceJoining('${c.posId}','${c.id}','accepted')">✓ Mark Offer Accepted</button>
+                 <button class="btn btn-sm btn-danger" onclick="rejectOffer('${c.posId}','${c.id}')">✕ Offer Declined</button>`;
+    } else if (c.status === 'accepted') {
+      nextBtn = `<button class="btn btn-sm btn-success" onclick="advanceJoining('${c.posId}','${c.id}','formalities')">→ Start Formalities</button>
+                 <button class="btn btn-sm btn-danger" onclick="rejectOffer('${c.posId}','${c.id}')">✕ Not Joining</button>`;
+    } else if (c.status === 'formalities') {
+      const f = c.formalities || {};
+      checklistHtml = `
+        <div class="formalities-checklist">
+          ${FORMALITY_ITEMS.map(item => `
+            <div class="formality-row">
+              <input type="checkbox" id="f-${c.id}-${item.key}" ${f[item.key]?'checked':''} onchange="toggleFormality('${c.posId}','${c.id}','${item.key}',this.checked)">
+              <label for="f-${c.id}-${item.key}">${item.label}</label>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      const allDone = FORMALITY_ITEMS.every(item => f[item.key]);
+      nextBtn = `<button class="btn btn-sm btn-success" ${allDone?'':'disabled style="opacity:.5;cursor:not-allowed"'} onclick="advanceJoining('${c.posId}','${c.id}','joined')">✅ Mark Joined</button>
+                 <button class="btn btn-sm btn-danger" onclick="rejectOffer('${c.posId}','${c.id}')">✕ Not Joined</button>`;
+    } else if (c.status === 'joined') {
+      nextBtn = `<span class="badge badge-joined">🎉 Successfully Joined</span>`;
+    }
+    
+    return `
+      <div class="position-card">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div>
+            <div style="font-size:15px;font-weight:700">${c.name}</div>
+            <div style="font-size:12px;color:#666;margin-top:3px">📞 ${c.contact||'—'} &nbsp;|&nbsp; 📅 Joining: ${Helper.formatDate(c.joiningDate)}</div>
+            <div style="font-size:12px;color:#667eea;font-weight:700;margin-top:2px">🏢 ${c.posCompany||'—'} · ${c.posTitle}</div>
+            <div class="assign-tags">
+              <span class="tag">Recruiter: ${recruiter?.name||'—'}</span>
+              <span class="tag leader">Leader: Kishori Khude</span>
+            </div>
+          </div>
+        </div>
+        ${stepperHtml}
+        ${checklistHtml}
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${nextBtn}</div>
+      </div>
+    `;
+  }).join('');
+  
+  return filterBar + cards;
+}
+
+function advanceJoining(posId, candId, newStatus) {
+  const pos = APP.positions.find(p => p.id === posId);
+  if (!pos) return;
+  const cand = pos.candidates.find(c => c.id === candId);
+  if (!cand) return;
+  
+  cand.status = newStatus;
+  if (newStatus === 'formalities' && !cand.formalities) {
+    cand.formalities = {};
+  }
+  if (newStatus === 'joined') {
+    pos.status = 'joined';
+    const joinedCount = pos.candidates.filter(c => c.status === 'joined').length;
+    if (joinedCount >= pos.openings) {
+      pos.status = 'closed';
+    }
+  }
+  autoSaveData();
+  render();
+}
+
+function rejectOffer(posId, candId) {
+  if (!confirm('Mark as not joining? This will reopen the position.')) return;
+  const pos = APP.positions.find(p => p.id === posId);
+  if (!pos) return;
+  const cand = pos.candidates.find(c => c.id === candId);
+  if (!cand) return;
+  cand.status = 'not_joined';
+  cand.joiningDate = null;
+  pos.status = 'open';
+  autoSaveData();
+  render();
+}
+
+function toggleFormality(posId, candId, key, checked) {
+  const pos = APP.positions.find(p => p.id === posId);
+  if (!pos) return;
+  const cand = pos.candidates.find(c => c.id === candId);
+  if (!cand) return;
+  if (!cand.formalities) cand.formalities = {};
+  cand.formalities[key] = checked;
+  autoSaveData();
+  render();
+}
+
+function renderReports() {
+  const recruiters = USERS.filter(u => u.role === 'recruiter');
+  const rows = recruiters.map(r => {
+    const rPos = APP.positions.filter(p => p.recruiterId === r.id);
+    const open = rPos.filter(p => p.status === 'open').length;
+    const interviewing = rPos.filter(p => p.status === 'interviewing').length;
+    const inJoining = rPos.filter(p => ['selected','joined'].includes(p.status) && p.status !== 'closed').length;
+    const closed = rPos.filter(p => p.status === 'closed').length;
+    const totalJoined = rPos.reduce((sum,p) => sum + (p.candidates||[]).filter(c=>c.status==='joined').length, 0);
+    return `<tr>
+      <td>${r.name}</td>
+      <td>${rPos.length}</td>
+      <td>${open}</td>
+      <td>${interviewing}</td>
+      <td>${closed}</td>
+      <td>${totalJoined}</td>
+    </tr>`;
+  }).join('');
+  
+  return `
+    <div class="filter-bar">
+      <input type="text" placeholder="🔍 Search employee or position..." value="${APP.filters.search}" oninput="setFilter('search',this.value)">
+      ${APP.filters.search ? `<button class="btn btn-sm" onclick="clearFilters()">Clear</button>` : ''}
+    </div>
+    <table class="report-table">
+      <thead><tr><th>Recruiter</th><th>Total Positions</th><th>Open</th><th>Interviewing</th><th>Closed (Filled)</th><th>Total Joined</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="margin-top:24px">
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px">🔎 Search Results</div>
+      ${renderSearchResults()}
+    </div>
+  `;
+}
+
+function renderSearchResults() {
+  if (!APP.filters.search) return '<div class="empty-state" style="padding:30px">Type in the search box above to find any employee or position.</div>';
+  const q = APP.filters.search.toLowerCase();
+  let results = [];
+  APP.positions.forEach(p => {
+    (p.candidates||[]).forEach(c => {
+      if (c.name.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) || (p.company||'').toLowerCase().includes(q)) {
+        results.push({...c, posTitle:p.title, posCompany:p.company, recruiterId:p.recruiterId});
+      }
+    });
+  });
+  if (!results.length) return '<div class="empty-state" style="padding:30px">No matches found.</div>';
+  return results.map(c => `
+    <div class="position-card">
+      <div style="font-size:14px;font-weight:700">${c.name}</div>
+      <div style="font-size:12px;color:#666;margin-top:4px">📍 ${c.posCompany||'—'} · ${c.posTitle}</div>
+      <div style="font-size:12px;color:#666">Status: <span class="badge badge-${c.status==='joined'?'joined':c.status==='rejected'||c.status==='not_joined'?'closed':'interview'}">${c.status}</span></div>
+      <div class="assign-tags"><span class="tag">Recruiter: ${recruiterName(c.recruiterId)}</span></div>
+    </div>
+  `).join('');
+}
+
+function switchTab(tab) {
+  APP.tab = tab;
+  render();
+}
+
+function openAddPos() {
+  showModal(`<div class="modal-title">+ Add Position</div>
+    <div class="form-group"><label class="form-label">Company Name *</label><input class="form-input" id="p-company" placeholder="e.g. Acme Pvt Ltd"></div>
+    <div class="form-group"><label class="form-label">Position Title *</label><input class="form-input" id="p-title" placeholder="e.g. HR Recruiter"></div>
+    <div class="form-group"><label class="form-label">Openings *</label><input class="form-input" type="number" id="p-openings" value="1" min="1"></div>
+    <div class="form-group"><label class="form-label">Assign to Recruiter *</label><select class="form-select" id="p-recruiter"><option value="">Select</option><option value="RHS001">Roshni Pawar</option><option value="RHS002">Dnyaneshwari Karade</option><option value="RHS003">Vaishnavi Dumbre</option></select></div>
+    <div class="form-actions"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="savePos()">Add</button></div>
+  `);
+}
+
+function savePos() {
+  const company = document.getElementById('p-company').value.trim();
+  const title = document.getElementById('p-title').value.trim();
+  const openings = parseInt(document.getElementById('p-openings').value) || 1;
+  const recruiterId = document.getElementById('p-recruiter').value;
+  
+  if (!company || !title || !recruiterId) {
+    alert('Fill all fields including Company Name');
+    return;
+  }
+  
+  APP.positions.push({
+    id: 'pos_' + Date.now(),
+    company,
+    title,
+    openings,
+    recruiterId,
+    status: 'open',
+    candidates: [],
+    createdAt: new Date().toISOString()
+  });
+  
+  autoSaveData();
+  closeModal();
+  render();
+}
+
+function deletePos(posId) {
+  if (confirm('Delete position?')) {
+    APP.positions = APP.positions.filter(p => p.id !== posId);
+    autoSaveData();
+    render();
+  }
+}
+
+function openAddInt(posId) {
+  showModal(`<div class="modal-title">+ Schedule Interview</div>
+    <div class="form-group"><label class="form-label">Employee Name *</label><input class="form-input" id="i-name" placeholder="Full name"></div>
+    <div class="form-group"><label class="form-label">Contact Number *</label><input class="form-input" id="i-contact" placeholder="+91 9XXX XXX XXX"></div>
+    <div class="form-group"><label class="form-label">Interview Date *</label><input class="form-input" type="date" id="i-date" value="${Helper.today()}"></div>
+    <div class="form-actions"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="saveInt('${posId}')">Schedule</button></div>
+  `);
+}
+
+function saveInt(posId) {
+  const name = document.getElementById('i-name').value.trim();
+  const contact = document.getElementById('i-contact').value.trim();
+  const date = document.getElementById('i-date').value;
+  
+  if (!name || !contact || !date) {
+    alert('Fill all fields');
+    return;
+  }
+  
+  const pos = APP.positions.find(p => p.id === posId);
+  if (pos) {
+    pos.candidates.push({
+      id: 'cand_' + Date.now(),
+      name,
+      contact,
+      interviewDate: date,
+      status: 'interview',
+      joiningDate: null
+    });
+    pos.status = 'interviewing';
+    autoSaveData();
+    closeModal();
+    render();
+  }
+}
+
+function selectCandidate(posId, candId) {
+  const joiningDate = prompt('Expected joining date (YYYY-MM-DD):', Helper.today());
+  if (!joiningDate) return;
+  
+  const pos = APP.positions.find(p => p.id === posId);
+  if (pos) {
+    const cand = pos.candidates.find(c => c.id === candId);
+    if (cand) {
+      cand.status = 'offer_sent';
+      cand.joiningDate = joiningDate;
+      cand.formalities = {};
+      pos.status = 'selected';
+      autoSaveData();
+      render();
+    }
+  }
+}
+
+function rejectCandidate(posId, candId) {
+  const pos = APP.positions.find(p => p.id === posId);
+  if (pos) {
+    const cand = pos.candidates.find(c => c.id === candId);
+    if (cand) {
+      cand.status = 'rejected';
+      pos.status = 'open';
+      autoSaveData();
+      render();
+    }
+  }
+}
+
+function showModal(h) {
+  document.getElementById('modal-box').innerHTML = h;
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').style.display = 'none';
+}
+
+init();
+</script>
+</body>
+</html>
