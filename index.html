@@ -717,7 +717,8 @@ function renderDashboard() {
           <span class="badge badge-${statusBadgeClass[c.status]}">${statusLabel[c.status]}</span>
         </div>
       </div>
-      <div style="margin-top:12px;padding-top:10px;border-top:2px solid #f0f0f0;display:flex;justify-content:flex-end">
+      <div style="margin-top:12px;padding-top:10px;border-top:2px solid #f0f0f0;display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn btn-sm" onclick="openEditCandidate('${c.posId}','${c.id}')">✏️ Edit</button>
         <button class="btn btn-sm btn-danger" onclick="deleteCandidateRecord('${c.posId}','${c.id}')">🗑 Remove</button>
       </div>
     </div>
@@ -778,7 +779,10 @@ function renderPositions() {
         ${p.candidates.map(c => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12px">
             <span style="font-weight:600">${c.name}</span>
-            <span class="badge badge-${['joined'].includes(c.status)?'joined':['offer_sent','accepted','formalities'].includes(c.status)?'selected':c.status==='interview'?'interview':'closed'}">${statusLabel2[c.status]||c.status}</span>
+            <span style="display:flex;align-items:center;gap:8px">
+              <span class="badge badge-${['joined'].includes(c.status)?'joined':['offer_sent','accepted','formalities'].includes(c.status)?'selected':c.status==='interview'?'interview':'closed'}">${statusLabel2[c.status]||c.status}</span>
+              <button onclick="openEditCandidate('${p.id}','${c.id}')" style="border:none;background:none;cursor:pointer;font-size:13px" title="Edit">✏️</button>
+            </span>
           </div>
         `).join('')}
       </div>
@@ -840,9 +844,10 @@ function renderInterviews() {
       <div style="font-size:12px;color:#666">📅 ${Helper.formatDate(c.interviewDate)}</div>
       <div style="font-size:12px;color:#667eea;font-weight:700">🏢 ${c.posCompany||'—'} · ${c.posTitle}</div>
       <div class="assign-tags"><span class="tag">Recruiter: ${recruiterName(c.recruiterId)}</span><span class="tag leader">Leader: Kishori Khude</span></div>
-      <div style="margin-top:12px;display:flex;gap:8px">
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-sm btn-success" onclick="selectCandidate('${c.posId}','${c.id}')">✓ Select</button>
         <button class="btn btn-sm btn-danger" onclick="rejectCandidate('${c.posId}','${c.id}')">✕ Reject</button>
+        <button class="btn btn-sm" onclick="openEditCandidate('${c.posId}','${c.id}')">✏️ Edit</button>
       </div>
     </div>
   `).join('');
@@ -938,7 +943,9 @@ function renderJoining() {
         </div>
         ${stepperHtml}
         ${checklistHtml}
-        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${nextBtn}</div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${nextBtn}
+          <button class="btn btn-sm" onclick="openEditCandidate('${c.posId}','${c.id}')">✏️ Edit Details / Joining Date</button>
+        </div>
       </div>
     `;
   }).join('');
@@ -1132,6 +1139,49 @@ function saveInt(posId) {
     closeModal();
     render();
   }
+}
+
+function openEditCandidate(posId, candId) {
+  const pos = APP.positions.find(p => p.id === posId);
+  if (!pos) return;
+  const c = pos.candidates.find(x => x.id === candId);
+  if (!c) return;
+
+  const showJoiningField = c.joiningDate !== undefined && c.joiningDate !== null || ['offer_sent','accepted','formalities','joined','not_joined'].includes(c.status);
+
+  showModal(`<div class="modal-title">✏️ Edit Employee Details</div>
+    <div class="form-group"><label class="form-label">Employee Name *</label><input class="form-input" id="e-name" value="${(c.name||'').replace(/"/g,'&quot;')}"></div>
+    <div class="form-group"><label class="form-label">Contact Number *</label><input class="form-input" id="e-contact" value="${(c.contact||'').replace(/"/g,'&quot;')}"></div>
+    <div class="form-group"><label class="form-label">Interview Date</label><input class="form-input" type="date" id="e-idate" value="${c.interviewDate||''}"></div>
+    ${showJoiningField ? `<div class="form-group"><label class="form-label">Joining Date</label><input class="form-input" type="date" id="e-jdate" value="${c.joiningDate||''}"></div>` : ''}
+    <div class="form-actions"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="saveEditCandidate('${posId}','${candId}')">Save Changes</button></div>
+  `);
+}
+
+function saveEditCandidate(posId, candId) {
+  const pos = APP.positions.find(p => p.id === posId);
+  if (!pos) return;
+  const c = pos.candidates.find(x => x.id === candId);
+  if (!c) return;
+
+  const name = document.getElementById('e-name').value.trim();
+  const contact = document.getElementById('e-contact').value.trim();
+  const idate = document.getElementById('e-idate').value;
+  const jdateEl = document.getElementById('e-jdate');
+
+  if (!name || !contact) {
+    alert('Name and Contact are required');
+    return;
+  }
+
+  c.name = name;
+  c.contact = contact;
+  if (idate) c.interviewDate = idate;
+  if (jdateEl) c.joiningDate = jdateEl.value || c.joiningDate;
+
+  autoSaveData();
+  closeModal();
+  render();
 }
 
 function selectCandidate(posId, candId) {
