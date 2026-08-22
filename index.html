@@ -164,6 +164,11 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:
 .badge-open{background:linear-gradient(135deg,#e3f2fd,#bbdefb);color:#1565c0;border:1px solid #90caf9}
 .badge-closed{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);color:#2e7d32;border:1px solid #81c784}
 .badge-interview,.badge-interviewing{background:linear-gradient(135deg,#fff3e0,#ffe0b2);color:#e65100;border:1px solid #ffcc80}
+.badge-tracker_sent{background:linear-gradient(135deg,#ede7f6,#d1c4e9);color:#4527a0;border:1px solid #b39ddb}
+.badge-shortlisted{background:linear-gradient(135deg,#e0f7fa,#b2ebf2);color:#00695c;border:1px solid #80deea}
+.badge-not_shortlisted{background:linear-gradient(135deg,#fce4ec,#f8bbd0);color:#ad1457;border:1px solid #f48fb1}
+.badge-ftf{background:linear-gradient(135deg,#fff8e1,#ffecb3);color:#ff6f00;border:1px solid #ffd54f}
+.badge-online{background:linear-gradient(135deg,#e8eaf6,#c5cae9);color:#283593;border:1px solid #9fa8da}
 .badge-selected{background:linear-gradient(135deg,#f3e5f5,#e1bee7);color:#6a1b9a;border:1px solid #ce93d8}
 .badge-joined{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);color:#2e7d32;border:1px solid #81c784}
 
@@ -210,7 +215,8 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:
 .db-status.offline{border-color:#f44336;background:linear-gradient(135deg,#fff 0%,rgba(244,67,54,.05) 100%)}
 .db-status.offline::before{content:'●';color:#f44336;margin-right:8px}
 
-.credit{text-align:center;font-size:9px;color:#999;margin-top:20px;padding-top:15px;border-top:1px solid #e0e0e0;position:relative;z-index:1}
+.credit{text-align:center;font-size:12px;font-weight:800;margin-top:20px;padding-top:15px;border-top:1px solid #e0e0e0;position:relative;z-index:1;background:linear-gradient(90deg,#667eea,#764ba2,#f093fb,#4ECDC4,#FF6B6B);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.3px;animation:creditShine 4s linear infinite}
+@keyframes creditShine{0%{background-position:0% center}100%{background-position:200% center}}
 
 .workflow-status{background:linear-gradient(135deg,rgba(102,126,234,.1),rgba(240,147,251,.1));border:2px solid #e0e6f2;border-radius:12px;padding:14px;margin-bottom:16px;font-size:12px;color:#666}
 
@@ -249,6 +255,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:
 
 @media(max-width:768px){.sidebar{width:70px}.stat-grid{grid-template-columns:repeat(2,1fr)}.login-card{width:90%;max-width:400px;padding:40px 30px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -321,7 +328,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:
     </div>
     <div class="sidebar-nav" id="sidebar-nav"></div>
     <div class="sidebar-user" id="sidebar-user"></div>
-    <div style="text-align:center;padding:10px;font-size:9px;color:rgba(255,255,255,.25);font-weight:600">Built by Gaurav Patil</div>
+    <div style="text-align:center;padding:10px;font-size:11px;font-weight:800;letter-spacing:.3px;background:linear-gradient(90deg,#667eea,#f093fb,#4ECDC4,#FFE66D);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:creditShine 4s linear infinite">Built by Gaurav Patil</div>
   </div>
   
   <div class="main">
@@ -333,6 +340,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:
           <span id="page-subtitle">Real-time overview</span>
         </div>
       </div>
+      <div style="font-size:12px;font-weight:900;letter-spacing:.3px;padding:6px 14px;background:linear-gradient(90deg,#FFE66D,#FF6B6B,#f093fb,#4ECDC4,#FFE66D);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:creditShine 3s linear infinite;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))">✨ Built by Gaurav Patil</div>
     </div>
     <div class="content" id="content"></div>
   </div>
@@ -388,14 +396,29 @@ function updateDBStatus(online) {
 
 function connectStorage() {
   if (binId) {
-    const choice = prompt('Your Portal Code (share this with your team):\n\n' + binId + '\n\nType "disconnect" and press OK to disconnect this browser, or just press Cancel to close.');
-    if (choice && choice.trim().toLowerCase() === 'disconnect') {
-      localStorage.removeItem(LS_KEY);
-      location.reload();
-    }
+    showModal(`<div class="modal-title">🔗 Shared Storage</div>
+      <div class="form-group">
+        <label class="form-label">Your Portal Code (share with your team)</label>
+        <div class="cred-value-box" style="display:flex;justify-content:space-between;align-items:center;background:#f9fbff;border:2px solid #e0e6f2;border-radius:10px;padding:12px 14px;font-weight:800;font-size:15px;color:#667eea">
+          <span>${binId}</span>
+          <button class="btn btn-sm" onclick="navigator.clipboard.writeText('${binId}').then(()=>alert('✅ Copied!'))">📋 Copy</button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-cancel" onclick="closeModal()">Close</button>
+        <button class="btn-submit" style="background:linear-gradient(135deg,#f44336,#d32f2f)" onclick="closeModal();disconnectStorage()">Disconnect This Device</button>
+      </div>
+    `);
   } else {
     location.reload();
   }
+}
+
+function disconnectStorage() {
+  showConfirm('Disconnect this device from shared storage? You\'ll need to re-enter a Portal Code to reconnect.', () => {
+    localStorage.removeItem(LS_KEY);
+    location.reload();
+  });
 }
 
 /* Create a brand-new shared storage space (Admin does this ONCE) */
@@ -406,7 +429,7 @@ async function setupNewPortal() {
     await initTurso();
     if (!tursoClient) { errEl.textContent = '❌ Could not connect to Turso. Check internet.'; errEl.style.display = 'block'; return; }
     binId = Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
-    const initialData = { positions: [], nextId: 10, updatedAt: new Date().toISOString() };
+    const initialData = { positions: [], nextId: 10, recruiters: [], nextRecruiterId: 4, updatedAt: new Date().toISOString() };
     await tursoClient.execute({
       sql: `INSERT INTO rhs_portal_data (bin_id, data, updated_at) VALUES (?, ?, ?)`,
       args: [binId, JSON.stringify(initialData), initialData.updatedAt]
@@ -414,6 +437,8 @@ async function setupNewPortal() {
     localStorage.setItem(LS_KEY, binId);
     APP.positions = [];
     APP.nextId = 10;
+    APP.recruiters = [];
+    APP.nextRecruiterId = 4;
     TURSO.online = true;
     alert('✅ Shared Storage Created!\n\nYour Portal Code:\n' + binId + '\n\nShare this code with your team — everyone needs to enter it once to connect to the same data.');
     document.getElementById('storage-setup').style.display = 'none';
@@ -439,6 +464,7 @@ async function connectExistingPortal() {
     const data = JSON.parse(result.rows[0].data);
     APP.positions = data.positions || [];
     APP.nextId = data.nextId || 10;
+    migrateRecruitersIfNeeded(data);
     binId = code;
     localStorage.setItem(LS_KEY, binId);
     TURSO.online = true;
@@ -455,27 +481,50 @@ async function connectExistingPortal() {
 let saveTimeout;
 function autoSaveData() {
   clearTimeout(saveTimeout);
-  saveTimeout = setTimeout(saveData, 800);
+  saveTimeout = setTimeout(() => saveData(false), 800);
 }
 
-async function saveData() {
-  const data = { positions: APP.positions, nextId: APP.nextId, updatedAt: new Date().toISOString() };
+/* Use this for important one-off actions (add/delete recruiter, delete
+   position, etc.) — saves right away instead of waiting 800ms, retries
+   once automatically, and warns the user out loud if it truly fails
+   so a change is never silently lost/reverted. */
+async function saveDataNow() {
+  clearTimeout(saveTimeout);
+  await saveData(true);
+}
+
+async function saveData(showErrorIfFailed) {
+  const data = { positions: APP.positions, nextId: APP.nextId, recruiters: APP.recruiters, nextRecruiterId: APP.nextRecruiterId, updatedAt: new Date().toISOString() };
   localStorage.setItem('rhs_cache', JSON.stringify(data));
   if (!binId) return;
-  try {
+
+  const attempt = async () => {
     await initTurso();
-    if (tursoClient) {
-      await tursoClient.execute({
-        sql: `UPDATE rhs_portal_data SET data = ?, updated_at = ? WHERE bin_id = ?`,
-        args: [JSON.stringify(data), data.updatedAt, binId]
-      });
+    if (!tursoClient) throw new Error('Not connected to storage');
+    await tursoClient.execute({
+      sql: `UPDATE rhs_portal_data SET data = ?, updated_at = ? WHERE bin_id = ?`,
+      args: [JSON.stringify(data), data.updatedAt, binId]
+    });
+  };
+
+  try {
+    await attempt();
+    TURSO.online = true;
+    updateDBStatus(true);
+  } catch (e) {
+    try {
+      await new Promise(r => setTimeout(r, 1200));
+      await attempt();
       TURSO.online = true;
       updateDBStatus(true);
+    } catch (e2) {
+      TURSO.online = false;
+      updateDBStatus(false);
+      console.warn('Save failed after retry, kept in local cache only:', e2.message);
+      if (showErrorIfFailed) {
+        alert('⚠️ Could not save to shared storage (check internet connection).\n\nYour change is only on THIS device right now. Please try again once you\'re back online, or it may be lost.');
+      }
     }
-  } catch (e) {
-    TURSO.online = false;
-    updateDBStatus(false);
-    console.warn('Save failed, kept in local cache:', e.message);
   }
 }
 
@@ -489,6 +538,7 @@ async function loadCloud() {
         const data = JSON.parse(result.rows[0].data);
         APP.positions = data.positions || [];
         APP.nextId = data.nextId || 10;
+        migrateRecruitersIfNeeded(data);
         TURSO.online = true;
         updateDBStatus(true);
         return;
@@ -503,16 +553,42 @@ async function loadCloud() {
     const data = JSON.parse(cached);
     APP.positions = data.positions || [];
     APP.nextId = data.nextId || 10;
+    migrateRecruitersIfNeeded(data);
+  } else {
+    migrateRecruitersIfNeeded(null);
   }
 }
 
-const USERS = [
+/* Only Leader and Joining Officer are permanently fixed.
+   Recruiters start at ZERO — the Leader adds and removes every
+   single one herself, no defaults, no exceptions. */
+const FIXED_USERS = [
   {id:'RHSL01',name:'Kishori Khude',role:'leader',pass:'KK2024Leader'},
-  {id:'RHS001',name:'Roshni Pawar',role:'recruiter',pass:'RP2024Rhs'},
-  {id:'RHS002',name:'Dnyaneshwari Karade',role:'recruiter',pass:'DK2024Rhs'},
-  {id:'RHS003',name:'Vaishnavi Dumbre',role:'recruiter',pass:'VD2024Rhs'},
   {id:'RHSN01',name:'Nilay Chawhale',role:'joining',pass:'NC2024Join'},
 ];
+
+/* One-time migration only — triggers ONLY if the saved data has never
+   had a `recruiters` field before (truly old data). Starts at ZERO —
+   the Leader adds every recruiter herself. Once recruiters exist
+   (even as an empty array after deleting everyone), we trust that
+   completely and never silently re-add anyone. */
+function migrateRecruitersIfNeeded(data) {
+  if (data && data.recruiters !== undefined) {
+    APP.recruiters = data.recruiters || [];
+    APP.nextRecruiterId = data.nextRecruiterId || 4;
+  } else {
+    APP.recruiters = [];
+    APP.nextRecruiterId = 4;
+  }
+}
+
+function allUsers() {
+  return FIXED_USERS.concat(APP.recruiters || []);
+}
+
+function allRecruiters() {
+  return allUsers().filter(u => u.role === 'recruiter');
+}
 
 const DEMO_POS = [];
 
@@ -524,13 +600,60 @@ const FORMALITY_ITEMS = [
   {key:'bankDetails', label:'Bank Details Collected'},
 ];
 
-const APP = { user:null, tab:'dashboard', positions:[], nextId:10, filters:{recruiter:'',status:'',search:''} };
+const APP = { user:null, tab:'dashboard', positions:[], nextId:10, recruiters:[], nextRecruiterId:4, filters:{recruiter:'',status:'',search:''} };
+let lastShortlistingExport = [];
 
 const Helper = {
   initials: n => (n||'?').split(' ').map(w=>w[0]).join('').toUpperCase(),
   today: () => new Date().toISOString().split('T')[0],
   formatDate: d => !d ? '—' : new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),
 };
+
+/* ═══════════════════════════════════════════════════════
+   EXCEL EXPORT — matches your tracker's exact column format
+═══════════════════════════════════════════════════════ */
+function candidateToTrackerRow(c, srNo, includePositionCols) {
+  const row = { 'Sr.No.': srNo };
+  if (includePositionCols) {
+    row['Company'] = c.posCompany || '';
+    row['Position'] = c.posTitle || '';
+  }
+  row['Name'] = c.name || '';
+  row['Location'] = c.location || '';
+  row['Mobile Number'] = c.contact || '';
+  row['Email ID'] = c.email || '';
+  row['Educational Details'] = c.education || '';
+  row['Total Experience'] = c.experience || '';
+  row['Previous Company Details'] = c.previousCompany || '';
+  row['Current Company Details'] = c.currentCompany || '';
+  row['Total CTC'] = c.totalCTC || '';
+  row['Expected CTC'] = c.expectedCTC || '';
+  row['Notice Period'] = c.noticePeriod || '';
+  return row;
+}
+
+function exportTrackerToExcel(rows, filename) {
+  if (!rows.length) { alert('No candidates to export yet.'); return; }
+  if (typeof XLSX === 'undefined') { alert('⚠️ Excel export library did not load. Check your internet connection and try again.'); return; }
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = Object.keys(rows[0]).map(k => ({ wch: Math.max(k.length + 2, 16) }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Tracker');
+  XLSX.writeFile(wb, filename);
+}
+
+function exportPositionTracker(posId) {
+  const pos = APP.positions.find(p => p.id === posId);
+  if (!pos) return;
+  const rows = (pos.candidates || []).map((c, i) => candidateToTrackerRow({...c, posCompany: pos.company, posTitle: pos.title}, i + 1, false));
+  const safe = s => (s || 'Untitled').replace(/[^a-z0-9]+/gi, '_');
+  exportTrackerToExcel(rows, `${safe(pos.company)}_${safe(pos.title)}_Tracker.xlsx`);
+}
+
+function exportShortlistingTracker(candidates) {
+  const rows = candidates.map((c, i) => candidateToTrackerRow(c, i + 1, true));
+  exportTrackerToExcel(rows, `RHS_Shortlisting_Tracker_${Helper.today()}.xlsx`);
+}
 
 async function init() {
   document.getElementById('load-msg').textContent = '📊 Connecting to storage...';
@@ -550,7 +673,7 @@ function doLogin(e) {
   e.preventDefault();
   const id = document.getElementById('emp-id').value.trim().toUpperCase();
   const pw = document.getElementById('emp-pw').value.trim();
-  const user = USERS.find(x => x.id === id && x.pass === pw);
+  const user = allUsers().find(x => x.id === id && x.pass === pw);
   const errEl = document.getElementById('login-error');
   
   if (!user) {
@@ -587,9 +710,9 @@ function renderNav() {
   let tabs = [];
   
   if (APP.user.role === 'leader') {
-    tabs = [{id:'dashboard',icon:'📊',label:'Dashboard'},{id:'positions',icon:'⊕',label:'Positions'},{id:'interviews',icon:'🗓️',label:'Interviews'},{id:'joining',icon:'✓',label:'Joining'},{id:'reports',icon:'📈',label:'Reports'}];
+    tabs = [{id:'dashboard',icon:'📊',label:'Dashboard'},{id:'positions',icon:'⊕',label:'Positions'},{id:'shortlisting',icon:'📋',label:'Shortlisting'},{id:'interviews',icon:'🗓️',label:'Interviews'},{id:'joining',icon:'✓',label:'Joining'},{id:'reports',icon:'📈',label:'Reports'},{id:'recruiters',icon:'👥',label:'Recruiters'}];
   } else if (APP.user.role === 'recruiter') {
-    tabs = [{id:'positions',icon:'⊕',label:'My Positions'},{id:'interviews',icon:'🗓️',label:'Interviews'}];
+    tabs = [{id:'positions',icon:'⊕',label:'My Positions'},{id:'shortlisting',icon:'📋',label:'Shortlisting'},{id:'interviews',icon:'🗓️',label:'Interviews'}];
   } else if (APP.user.role === 'joining') {
     tabs = [{id:'joining',icon:'✓',label:'Joining & Formalities'}];
   }
@@ -612,9 +735,11 @@ function renderContent() {
   const titles = {
     dashboard:['Dashboard','Overview'],
     positions:['Positions',APP.user.role==='leader'?'Add & Manage':'My Positions'],
+    shortlisting:['Shortlisting','Candidate tracker sent to company for review'],
     interviews:['Interviews','Schedule & Track'],
     joining:['Joining & Formalities','Offers & Onboarding'],
-    reports:['Reports','Recruiter performance & search']
+    reports:['Reports','Recruiter performance & search'],
+    recruiters:['Recruiters','Add & manage recruiter accounts']
   };
   const [t,s] = titles[APP.tab] || ['',''];
   document.getElementById('page-title').textContent = t;
@@ -623,20 +748,22 @@ function renderContent() {
   let html = '';
   if (APP.tab === 'dashboard' && APP.user.role === 'leader') html = renderDashboard();
   else if (APP.tab === 'positions') html = renderPositions();
+  else if (APP.tab === 'shortlisting') html = renderShortlisting();
   else if (APP.tab === 'interviews') html = renderInterviews();
   else if (APP.tab === 'joining') html = renderJoining();
   else if (APP.tab === 'reports') html = renderReports();
+  else if (APP.tab === 'recruiters') html = renderRecruiters();
   
   document.getElementById('content').innerHTML = html;
 }
 
 function recruiterName(id) {
-  const u = USERS.find(u => u.id === id);
+  const u = allUsers().find(u => u.id === id);
   return u ? u.name : '—';
 }
 
 function renderFilterBar(includeStatusOptions) {
-  const recruiters = USERS.filter(u => u.role === 'recruiter');
+  const recruiters = allRecruiters();
   return `
     <div class="filter-bar">
       <input type="text" placeholder="🔍 Search employee or position..." value="${APP.filters.search}" oninput="setFilter('search',this.value)">
@@ -698,9 +825,6 @@ function renderDashboard() {
     });
   });
 
-  const statusLabel = {offer_sent:'Offer Sent', accepted:'Accepted', formalities:'Formalities', joined:'Joined'};
-  const statusBadgeClass = {offer_sent:'selected', accepted:'selected', formalities:'selected', joined:'joined'};
-
   const empListHtml = selectedEmps.length ? selectedEmps.map(c => `
     <div class="position-card">
       <div style="display:flex;justify-content:space-between;align-items:start">
@@ -714,7 +838,7 @@ function renderDashboard() {
           </div>
         </div>
         <div style="text-align:right">
-          <span class="badge badge-${statusBadgeClass[c.status]}">${statusLabel[c.status]}</span>
+          <span class="badge badge-${statusBadgeClass(c.status)}">${STATUS_LABELS[c.status]||c.status}</span>
         </div>
       </div>
       <div style="margin-top:12px;padding-top:10px;border-top:2px solid #f0f0f0;display:flex;justify-content:flex-end;gap:8px">
@@ -739,12 +863,30 @@ function renderDashboard() {
 }
 
 function deleteCandidateRecord(posId, candId) {
-  if (!confirm('Remove this employee record permanently?')) return;
-  const pos = APP.positions.find(p => p.id === posId);
-  if (!pos) return;
-  pos.candidates = (pos.candidates || []).filter(c => c.id !== candId);
-  autoSaveData();
-  render();
+  showConfirm('Remove this employee record permanently?', () => {
+    const pos = APP.positions.find(p => p.id === posId);
+    if (!pos) return;
+    pos.candidates = (pos.candidates || []).filter(c => c.id !== candId);
+    render();
+    saveDataNow();
+  });
+}
+
+const STATUS_LABELS = {
+  tracker_sent:'Tracker Sent', shortlisted:'Shortlisted', not_shortlisted:'Not Shortlisted',
+  interview:'Interview Scheduled', rejected:'Rejected',
+  offer_sent:'Offer Sent', accepted:'Accepted', formalities:'Formalities',
+  joined:'Joined', not_joined:'Not Joined'
+};
+
+function statusBadgeClass(status) {
+  if (status === 'joined') return 'joined';
+  if (['offer_sent','accepted','formalities'].includes(status)) return 'selected';
+  if (status === 'interview') return 'interview';
+  if (status === 'tracker_sent') return 'tracker_sent';
+  if (status === 'shortlisted') return 'shortlisted';
+  if (status === 'not_shortlisted') return 'not_shortlisted';
+  return 'closed';
 }
 
 function renderPositions() {
@@ -760,27 +902,26 @@ function renderPositions() {
   const addBtn = APP.user.role === 'leader' ? `<div style="margin-bottom:16px"><button class="btn" onclick="openAddPos()">+ Add Position</button></div>` : '';
   
   if (!pos.length) return filterBar + addBtn + '<div class="empty-state">No positions found.</div>';
-  
-  const statusLabel2 = {interview:'Interview', rejected:'Rejected', offer_sent:'Offer Sent', accepted:'Accepted', formalities:'Formalities', joined:'Joined', not_joined:'Not Joined'};
 
   const cards = pos.map(p => {
-    const recruiter = USERS.find(u => u.id === p.recruiterId);
+    const recruiter = allUsers().find(u => u.id === p.recruiterId);
     const status_badge = `<span class="badge badge-${p.status}">${p.status}</span>`;
     
     let actions = '';
     if (APP.user.role === 'leader') {
       actions = `<button class="btn btn-sm btn-danger" onclick="deletePos('${p.id}')">Delete</button>`;
     } else if (APP.user.role === 'recruiter') {
-      actions = `<button class="btn btn-sm" onclick="openAddInt('${p.id}')">+ Interview</button>`;
+      actions = `<button class="btn btn-sm" onclick="openAddInt('${p.id}')">➕ Add Candidate</button>`;
     }
+    const exportBtn = (p.candidates || []).length ? `<button class="btn btn-sm" style="background:linear-gradient(135deg,#4ECDC4,#00897b)" onclick="exportPositionTracker('${p.id}')">📥 Export Tracker</button>` : '';
 
     const candList = (p.candidates || []).length ? `
       <div style="margin-top:10px;padding-top:10px;border-top:2px solid #f0f0f0">
         ${p.candidates.map(c => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12px">
-            <span style="font-weight:600">${c.name}</span>
+            <span style="font-weight:600">${c.name}${c.interviewType ? ` <span class="badge badge-${c.interviewType==='online'?'online':'ftf'}" style="margin-left:4px">${c.interviewType==='online'?'💻 Online':'🤝 F2F'}</span>` : ''}</span>
             <span style="display:flex;align-items:center;gap:8px">
-              <span class="badge badge-${['joined'].includes(c.status)?'joined':['offer_sent','accepted','formalities'].includes(c.status)?'selected':c.status==='interview'?'interview':'closed'}">${statusLabel2[c.status]||c.status}</span>
+              <span class="badge badge-${statusBadgeClass(c.status)}">${STATUS_LABELS[c.status]||c.status}</span>
               <button onclick="openEditCandidate('${p.id}','${c.id}')" style="border:none;background:none;cursor:pointer;font-size:13px" title="Edit">✏️</button>
             </span>
           </div>
@@ -802,9 +943,9 @@ function renderPositions() {
           </div>
           <div>${status_badge}</div>
         </div>
-        <div style="margin-top:14px;padding-top:12px;border-top:2px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-          <div style="font-size:12px;font-weight:600">Candidates: ${p.candidates ? p.candidates.length : 0}</div>
-          ${actions}
+        <div style="margin-top:14px;padding-top:12px;border-top:2px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div style="font-size:12px;font-weight:600">Candidates: ${p.candidates ? p.candidates.length : 0} &nbsp;|&nbsp; Filled: ${(p.candidates||[]).filter(c=>c.status==='joined').length} / ${p.openings}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${exportBtn}${actions}</div>
         </div>
         ${candList}
       </div>
@@ -815,13 +956,25 @@ function renderPositions() {
 }
 
 function renderInterviews() {
-  let interviews = [];
-  
+  const isVisible = p => APP.user.role === 'leader' || (APP.user.role === 'recruiter' && p.recruiterId === APP.user.id);
+
+  /* Section 1: Shortlisted candidates awaiting an interview to be scheduled */
+  let awaiting = [];
   APP.positions.forEach(p => {
-    if (p.candidates) {
-      p.candidates.forEach(c => {
-        const visible = APP.user.role === 'leader' || (APP.user.role === 'recruiter' && p.recruiterId === APP.user.id);
-        if (c.status === 'interview' && visible) {
+    if (isVisible(p)) {
+      (p.candidates || []).forEach(c => {
+        if (c.status === 'shortlisted') {
+          awaiting.push({...c, posId: p.id, posTitle: p.title, posCompany: p.company, recruiterId: p.recruiterId});
+        }
+      });
+    }
+  });
+
+  let interviews = [];
+  APP.positions.forEach(p => {
+    if (isVisible(p)) {
+      (p.candidates || []).forEach(c => {
+        if (c.status === 'interview') {
           interviews.push({...c, posId: p.id, posTitle: p.title, posCompany: p.company, recruiterId: p.recruiterId});
         }
       });
@@ -829,30 +982,131 @@ function renderInterviews() {
   });
   
   const filterBar = APP.user.role === 'leader' ? renderFilterBar(false) : '';
-  if (APP.user.role === 'leader' && APP.filters.recruiter) interviews = interviews.filter(c => c.recruiterId === APP.filters.recruiter);
+  if (APP.user.role === 'leader' && APP.filters.recruiter) {
+    awaiting = awaiting.filter(c => c.recruiterId === APP.filters.recruiter);
+    interviews = interviews.filter(c => c.recruiterId === APP.filters.recruiter);
+  }
   if (APP.user.role === 'leader' && APP.filters.search) {
     const q = APP.filters.search.toLowerCase();
+    awaiting = awaiting.filter(c => c.name.toLowerCase().includes(q) || c.posTitle.toLowerCase().includes(q));
     interviews = interviews.filter(c => c.name.toLowerCase().includes(q) || c.posTitle.toLowerCase().includes(q));
   }
-  
-  if (!interviews.length) return filterBar + '<div class="empty-state">No interviews scheduled.</div>';
-  
-  const cards = interviews.map(c => `
+
+  const awaitingHtml = awaiting.length ? `
+    <div style="margin-bottom:26px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 16px;background:linear-gradient(135deg,#00695c,#00897b);border-radius:12px;box-shadow:0 4px 12px rgba(0,105,92,.25)">
+        <span style="font-size:14px;font-weight:800;color:white">✅ Shortlisted — Awaiting Interview</span>
+        <span style="font-size:11px;font-weight:700;color:white;background:rgba(255,255,255,.25);padding:3px 10px;border-radius:10px">${awaiting.length}</span>
+      </div>
+      ${awaiting.map(c => `
+        <div class="position-card">
+          <div style="font-size:14px;font-weight:700">${c.name}</div>
+          <div style="font-size:12px;color:#666;margin-top:4px">📞 ${c.contact || '—'}</div>
+          <div style="font-size:12px;color:#667eea;font-weight:700">🏢 ${c.posCompany||'—'} · ${c.posTitle}</div>
+          <div class="assign-tags"><span class="tag">Recruiter: ${recruiterName(c.recruiterId)}</span></div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-success" onclick="openScheduleInterview('${c.posId}','${c.id}')">🗓️ Schedule Interview</button>
+            <button class="btn btn-sm" onclick="openEditCandidate('${c.posId}','${c.id}')">✏️ Edit</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+
+  if (!interviews.length) {
+    return filterBar + awaitingHtml + (awaiting.length ? '' : '<div class="empty-state">No interviews scheduled.</div>');
+  }
+
+  /* Group scheduled interviews into date batches — same day sits together */
+  const groups = {};
+  interviews.forEach(c => {
+    const key = c.interviewDate || 'unscheduled';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(c);
+  });
+  const sortedDates = Object.keys(groups).sort((a, b) => {
+    if (a === 'unscheduled') return 1;
+    if (b === 'unscheduled') return -1;
+    return new Date(a) - new Date(b);
+  });
+
+  const batchesHtml = sortedDates.map(dateKey => {
+    const batch = groups[dateKey];
+    const dateLabel = dateKey === 'unscheduled' ? 'No Date Set' : Helper.formatDate(dateKey);
+    const cards = batch.map(c => `
+      <div class="position-card">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:14px;font-weight:700">${c.name}</span>
+          <span class="badge badge-${c.interviewType==='online'?'online':'ftf'}">${c.interviewType==='online'?'💻 Online':'🤝 Face to Face'}</span>
+        </div>
+        <div style="font-size:12px;color:#666;margin-top:4px">📞 ${c.contact || '—'}</div>
+        ${c.interviewHistory && c.interviewHistory.length ? `<div style="font-size:11px;color:#f57c00;font-weight:700">🔄 Rescheduled — was: ${c.interviewHistory.map(d=>Helper.formatDate(d)).join(', ')}</div>` : ''}
+        <div style="font-size:12px;color:#667eea;font-weight:700">🏢 ${c.posCompany||'—'} · ${c.posTitle}</div>
+        <div class="assign-tags"><span class="tag">Recruiter: ${recruiterName(c.recruiterId)}</span><span class="tag leader">Leader: Kishori Khude</span></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-success" onclick="selectCandidate('${c.posId}','${c.id}')">✓ Select</button>
+          <button class="btn btn-sm btn-danger" onclick="rejectCandidate('${c.posId}','${c.id}')">✕ Reject</button>
+          <button class="btn btn-sm" onclick="openEditCandidate('${c.posId}','${c.id}')">✏️ Edit</button>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <div style="margin-bottom:26px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 16px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:12px;box-shadow:0 4px 12px rgba(102,126,234,.25)">
+          <span style="font-size:14px;font-weight:800;color:white">📅 ${dateLabel}</span>
+          <span style="font-size:11px;font-weight:700;color:white;background:rgba(255,255,255,.25);padding:3px 10px;border-radius:10px">${batch.length} candidate${batch.length>1?'s':''}</span>
+        </div>
+        ${cards}
+      </div>
+    `;
+  }).join('');
+
+  return filterBar + awaitingHtml + batchesHtml;
+}
+
+function renderShortlisting() {
+  const isVisible = p => APP.user.role === 'leader' || (APP.user.role === 'recruiter' && p.recruiterId === APP.user.id);
+  let pending = [];
+  APP.positions.forEach(p => {
+    if (isVisible(p)) {
+      (p.candidates || []).forEach(c => {
+        if (c.status === 'tracker_sent') {
+          pending.push({...c, posId: p.id, posTitle: p.title, posCompany: p.company, recruiterId: p.recruiterId});
+        }
+      });
+    }
+  });
+
+  const filterBar = APP.user.role === 'leader' ? renderFilterBar(false) : '';
+  if (APP.user.role === 'leader' && APP.filters.search) {
+    const q = APP.filters.search.toLowerCase();
+    pending = pending.filter(c => c.name.toLowerCase().includes(q) || c.posTitle.toLowerCase().includes(q));
+  }
+
+  if (!pending.length) return filterBar + '<div class="empty-state">No candidate profiles pending shortlisting.</div>';
+
+  lastShortlistingExport = pending;
+  const exportBar = `<div style="margin-bottom:16px"><button class="btn" style="background:linear-gradient(135deg,#4ECDC4,#00897b)" onclick="exportShortlistingTracker(lastShortlistingExport)">📥 Export All to Excel</button></div>`;
+
+  const cards = pending.map(c => `
     <div class="position-card">
       <div style="font-size:14px;font-weight:700">${c.name}</div>
-      <div style="font-size:12px;color:#666;margin-top:4px">📞 ${c.contact || '—'}</div>
-      <div style="font-size:12px;color:#666">📅 ${Helper.formatDate(c.interviewDate)}</div>
-      <div style="font-size:12px;color:#667eea;font-weight:700">🏢 ${c.posCompany||'—'} · ${c.posTitle}</div>
-      <div class="assign-tags"><span class="tag">Recruiter: ${recruiterName(c.recruiterId)}</span><span class="tag leader">Leader: Kishori Khude</span></div>
+      <div style="font-size:12px;color:#666;margin-top:4px">📍 ${c.location||'—'} &nbsp;|&nbsp; 📞 ${c.contact||'—'} &nbsp;|&nbsp; ✉️ ${c.email||'—'}</div>
+      <div style="font-size:12px;color:#666;margin-top:2px">🎓 ${c.education||'—'} &nbsp;|&nbsp; 💼 Exp: ${c.experience||'—'}</div>
+      <div style="font-size:12px;color:#666;margin-top:2px">🏢 Current: ${c.currentCompany||'—'} &nbsp;|&nbsp; Previous: ${c.previousCompany||'—'}</div>
+      <div style="font-size:12px;color:#666;margin-top:2px">💰 CTC: ${c.totalCTC||'—'} → ${c.expectedCTC||'—'} &nbsp;|&nbsp; ⏳ Notice: ${c.noticePeriod||'—'}</div>
+      <div style="font-size:12px;color:#667eea;font-weight:700;margin-top:4px">🎯 For: 🏢 ${c.posCompany||'—'} · ${c.posTitle}</div>
+      <div class="assign-tags"><span class="tag">Recruiter: ${recruiterName(c.recruiterId)}</span></div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-sm btn-success" onclick="selectCandidate('${c.posId}','${c.id}')">✓ Select</button>
-        <button class="btn btn-sm btn-danger" onclick="rejectCandidate('${c.posId}','${c.id}')">✕ Reject</button>
+        <button class="btn btn-sm btn-success" onclick="markShortlisted('${c.posId}','${c.id}')">✓ Shortlisted</button>
+        <button class="btn btn-sm btn-danger" onclick="markNotShortlisted('${c.posId}','${c.id}')">✕ Not Shortlisted</button>
         <button class="btn btn-sm" onclick="openEditCandidate('${c.posId}','${c.id}')">✏️ Edit</button>
       </div>
     </div>
   `).join('');
-  
-  return filterBar + cards;
+
+  return filterBar + exportBar + cards;
 }
 
 const JOIN_STEPS = [
@@ -887,8 +1141,30 @@ function renderJoining() {
   
   const cards = joining.map(c => {
     const stepIdx = JOIN_STEPS.findIndex(s => s.key === c.status);
-    const recruiter = USERS.find(u => u.id === c.recruiterId);
-    
+    const recruiter = allUsers().find(u => u.id === c.recruiterId);
+
+    /* LEADER VIEW — read-only summary, no action controls */
+    if (APP.user.role === 'leader') {
+      return `
+        <div class="position-card">
+          <div style="display:flex;justify-content:space-between;align-items:start">
+            <div>
+              <div style="font-size:15px;font-weight:700">${c.name}</div>
+              <div style="font-size:12px;color:#666;margin-top:4px">📞 ${c.contact||'—'}</div>
+              <div style="font-size:12px;color:#666">📅 DOJ: ${Helper.formatDate(c.joiningDate)}</div>
+              <div style="font-size:12px;color:#667eea;font-weight:700;margin-top:2px">🏢 ${c.posCompany||'—'} · ${c.posTitle}</div>
+              <div class="assign-tags">
+                <span class="tag">Recruiter: ${recruiter?.name||'—'}</span>
+                <span class="tag leader">Handled by: Nilay Chawhale</span>
+              </div>
+            </div>
+            <span class="badge badge-${statusBadgeClass(c.status)}">${STATUS_LABELS[c.status]||c.status}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /* NILAY VIEW — full stepper, checklist, and action controls */
     const stepperHtml = `
       <div class="stepper">
         ${JOIN_STEPS.map((s,i) => `
@@ -964,27 +1240,25 @@ function advanceJoining(posId, candId, newStatus) {
     cand.formalities = {};
   }
   if (newStatus === 'joined') {
-    pos.status = 'joined';
     const joinedCount = pos.candidates.filter(c => c.status === 'joined').length;
-    if (joinedCount >= pos.openings) {
-      pos.status = 'closed';
-    }
+    pos.status = (joinedCount >= pos.openings) ? 'closed' : 'open';
   }
-  autoSaveData();
   render();
+  saveDataNow();
 }
 
 function rejectOffer(posId, candId) {
-  if (!confirm('Mark as not joining? This will reopen the position.')) return;
-  const pos = APP.positions.find(p => p.id === posId);
-  if (!pos) return;
-  const cand = pos.candidates.find(c => c.id === candId);
-  if (!cand) return;
-  cand.status = 'not_joined';
-  cand.joiningDate = null;
-  pos.status = 'open';
-  autoSaveData();
-  render();
+  showConfirm('Mark as not joining? This will reopen the position.', () => {
+    const pos = APP.positions.find(p => p.id === posId);
+    if (!pos) return;
+    const cand = pos.candidates.find(c => c.id === candId);
+    if (!cand) return;
+    cand.status = 'not_joined';
+    cand.joiningDate = null;
+    pos.status = 'open';
+    render();
+    saveDataNow();
+  });
 }
 
 function toggleFormality(posId, candId, key, checked) {
@@ -994,12 +1268,12 @@ function toggleFormality(posId, candId, key, checked) {
   if (!cand) return;
   if (!cand.formalities) cand.formalities = {};
   cand.formalities[key] = checked;
-  autoSaveData();
   render();
+  saveDataNow();
 }
 
 function renderReports() {
-  const recruiters = USERS.filter(u => u.role === 'recruiter');
+  const recruiters = allRecruiters();
   const rows = recruiters.map(r => {
     const rPos = APP.positions.filter(p => p.recruiterId === r.id);
     const open = rPos.filter(p => p.status === 'open').length;
@@ -1055,6 +1329,62 @@ function renderSearchResults() {
   `).join('');
 }
 
+function renderRecruiters() {
+  const recruiters = allRecruiters();
+  const addForm = `
+    <div class="form-box" style="background:white;border:2px solid #e0e6f2;border-radius:15px;padding:20px;margin-bottom:20px;box-shadow:0 4px 15px rgba(0,0,0,.08)">
+      <div style="font-size:15px;font-weight:700;margin-bottom:14px">➕ Add New Recruiter</div>
+      <div class="form-group"><label class="form-label">Full Name *</label><input class="form-input" id="r-name" placeholder="e.g. Priya Sharma"></div>
+      <button class="btn" onclick="addRecruiter()">✨ Generate ID & Password</button>
+    </div>
+  `;
+
+  const listHtml = recruiters.length ? recruiters.map(r => {
+    const positionCount = APP.positions.filter(p => p.recruiterId === r.id).length;
+    return `
+      <div class="position-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:14px;font-weight:700">${r.name}</div>
+            <div style="font-size:11px;color:#666;margin-top:3px">ID: <b>${r.id}</b> &nbsp;|&nbsp; Password: <b>${r.pass}</b></div>
+            <div style="font-size:11px;color:#667eea;margin-top:2px">${positionCount} position(s) assigned</div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="deleteRecruiter('${r.id}')">🗑 Remove</button>
+        </div>
+      </div>
+    `;
+  }).join('') : '<div class="empty-state">No recruiters yet.</div>';
+
+  return addForm + listHtml;
+}
+
+async function addRecruiter() {
+  const name = document.getElementById('r-name').value.trim();
+  if (!name) { alert('Please enter a name'); return; }
+
+  const id = 'RHS' + String(APP.nextRecruiterId).padStart(3, '0');
+  const pass = generateRecruiterPassword(name);
+  APP.recruiters.push({ id, name, role: 'recruiter', pass });
+  APP.nextRecruiterId++;
+  render();
+
+  await saveDataNow();
+  alert(`✅ Recruiter Added!\n\nName: ${name}\nLogin ID: ${id}\nPassword: ${pass}\n\nShare these credentials with them so they can log in.`);
+}
+
+function generateRecruiterPassword(name) {
+  const initials = name.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `${initials}${rand}Rhs`;
+}
+
+async function deleteRecruiter(id) {
+  APP.recruiters = APP.recruiters.filter(r => r.id !== id);
+  APP.positions.forEach(p => { if (p.recruiterId === id) p.recruiterId = ''; });
+  render();
+  await saveDataNow();
+}
+
 function switchTab(tab) {
   APP.tab = tab;
   render();
@@ -1065,7 +1395,7 @@ function openAddPos() {
     <div class="form-group"><label class="form-label">Company Name *</label><input class="form-input" id="p-company" placeholder="e.g. Acme Pvt Ltd"></div>
     <div class="form-group"><label class="form-label">Position Title *</label><input class="form-input" id="p-title" placeholder="e.g. HR Recruiter"></div>
     <div class="form-group"><label class="form-label">Openings *</label><input class="form-input" type="number" id="p-openings" value="1" min="1"></div>
-    <div class="form-group"><label class="form-label">Assign to Recruiter *</label><select class="form-select" id="p-recruiter"><option value="">Select</option><option value="RHS001">Roshni Pawar</option><option value="RHS002">Dnyaneshwari Karade</option><option value="RHS003">Vaishnavi Dumbre</option></select></div>
+    <div class="form-group"><label class="form-label">Assign to Recruiter *</label><select class="form-select" id="p-recruiter"><option value="">Select</option>${allRecruiters().map(r=>`<option value="${r.id}">${r.name}</option>`).join('')}</select></div>
     <div class="form-actions"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="savePos()">Add</button></div>
   `);
 }
@@ -1092,53 +1422,126 @@ function savePos() {
     createdAt: new Date().toISOString()
   });
   
-  autoSaveData();
   closeModal();
   render();
+  saveDataNow();
 }
 
 function deletePos(posId) {
-  if (confirm('Delete position?')) {
+  showConfirm('Delete this position? All its candidates will be removed too.', () => {
     APP.positions = APP.positions.filter(p => p.id !== posId);
-    autoSaveData();
     render();
-  }
+    saveDataNow();
+  });
 }
 
 function openAddInt(posId) {
-  showModal(`<div class="modal-title">+ Schedule Interview</div>
-    <div class="form-group"><label class="form-label">Employee Name *</label><input class="form-input" id="i-name" placeholder="Full name"></div>
-    <div class="form-group"><label class="form-label">Contact Number *</label><input class="form-input" id="i-contact" placeholder="+91 9XXX XXX XXX"></div>
-    <div class="form-group"><label class="form-label">Interview Date *</label><input class="form-input" type="date" id="i-date" value="${Helper.today()}"></div>
-    <div class="form-actions"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="saveInt('${posId}')">Schedule</button></div>
+  showModal(`<div class="modal-title">➕ Add Candidate (Send Tracker for Shortlisting)</div>
+    <div class="form-group"><label class="form-label">Name *</label><input class="form-input" id="t-name" placeholder="Full name"></div>
+    <div class="form-group"><label class="form-label">Location</label><input class="form-input" id="t-location" placeholder="City"></div>
+    <div class="form-group"><label class="form-label">Mobile Number *</label><input class="form-input" id="t-contact" placeholder="+91 9XXX XXX XXX"></div>
+    <div class="form-group"><label class="form-label">Email ID</label><input class="form-input" type="email" id="t-email" placeholder="name@example.com"></div>
+    <div class="form-group"><label class="form-label">Educational Details</label><input class="form-input" id="t-education" placeholder="e.g. B.Tech, MBA"></div>
+    <div class="form-group"><label class="form-label">Total Experience</label><input class="form-input" id="t-experience" placeholder="e.g. 3.5 years"></div>
+    <div class="form-group"><label class="form-label">Previous Company Details</label><input class="form-input" id="t-prevcompany" placeholder="Company, role"></div>
+    <div class="form-group"><label class="form-label">Current Company Details</label><input class="form-input" id="t-currcompany" placeholder="Company, role"></div>
+    <div class="form-group"><label class="form-label">Total CTC</label><input class="form-input" id="t-totalctc" placeholder="e.g. 6 LPA"></div>
+    <div class="form-group"><label class="form-label">Expected CTC</label><input class="form-input" id="t-expectedctc" placeholder="e.g. 8 LPA"></div>
+    <div class="form-group"><label class="form-label">Notice Period</label><input class="form-input" id="t-notice" placeholder="e.g. 30 days"></div>
+    <div class="form-actions"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="saveInt('${posId}')">📤 Send for Shortlisting</button></div>
   `);
 }
 
 function saveInt(posId) {
-  const name = document.getElementById('i-name').value.trim();
-  const contact = document.getElementById('i-contact').value.trim();
-  const date = document.getElementById('i-date').value;
-  
-  if (!name || !contact || !date) {
-    alert('Fill all fields');
+  const name = document.getElementById('t-name').value.trim();
+  const contact = document.getElementById('t-contact').value.trim();
+
+  if (!name || !contact) {
+    alert('Name and Mobile Number are required');
     return;
   }
-  
+
   const pos = APP.positions.find(p => p.id === posId);
   if (pos) {
     pos.candidates.push({
       id: 'cand_' + Date.now(),
       name,
       contact,
-      interviewDate: date,
-      status: 'interview',
+      location: document.getElementById('t-location').value.trim(),
+      email: document.getElementById('t-email').value.trim(),
+      education: document.getElementById('t-education').value.trim(),
+      experience: document.getElementById('t-experience').value.trim(),
+      previousCompany: document.getElementById('t-prevcompany').value.trim(),
+      currentCompany: document.getElementById('t-currcompany').value.trim(),
+      totalCTC: document.getElementById('t-totalctc').value.trim(),
+      expectedCTC: document.getElementById('t-expectedctc').value.trim(),
+      noticePeriod: document.getElementById('t-notice').value.trim(),
+      status: 'tracker_sent',
+      interviewDate: null,
+      interviewType: null,
       joiningDate: null
     });
-    pos.status = 'interviewing';
-    autoSaveData();
     closeModal();
     render();
+    saveDataNow();
   }
+}
+
+/* STAGE: Company reviews the tracker and shortlists (or doesn't) */
+function markShortlisted(posId, candId) {
+  const pos = APP.positions.find(p => p.id === posId);
+  if (!pos) return;
+  const c = pos.candidates.find(x => x.id === candId);
+  if (!c) return;
+  c.status = 'shortlisted';
+  render();
+  saveDataNow();
+}
+
+function markNotShortlisted(posId, candId) {
+  showConfirm('Mark as Not Shortlisted by company? Position stays open for more candidates.', () => {
+    const pos = APP.positions.find(p => p.id === posId);
+    if (!pos) return;
+    const c = pos.candidates.find(x => x.id === candId);
+    if (!c) return;
+    c.status = 'not_shortlisted';
+    pos.status = 'open';
+    render();
+    saveDataNow();
+  });
+}
+
+/* STAGE: Schedule the actual interview — Face to Face or Online */
+function openScheduleInterview(posId, candId) {
+  showModal(`<div class="modal-title">🗓️ Schedule Interview</div>
+    <div class="form-group"><label class="form-label">Interview Type *</label>
+      <select class="form-select" id="s-type">
+        <option value="face_to_face">🤝 Face to Face</option>
+        <option value="online">💻 Online</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Interview Date *</label><input class="form-input" type="date" id="s-date" value="${Helper.today()}"></div>
+    <div class="form-actions"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="saveScheduleInterview('${posId}','${candId}')">Schedule</button></div>
+  `);
+}
+
+function saveScheduleInterview(posId, candId) {
+  const type = document.getElementById('s-type').value;
+  const date = document.getElementById('s-date').value;
+  if (!date) { alert('Please pick a date'); return; }
+
+  const pos = APP.positions.find(p => p.id === posId);
+  if (!pos) return;
+  const c = pos.candidates.find(x => x.id === candId);
+  if (!c) return;
+
+  c.status = 'interview';
+  c.interviewType = type;
+  c.interviewDate = date;
+  pos.status = 'interviewing';
+  closeModal();
+  render();
+  saveDataNow();
 }
 
 function openEditCandidate(posId, candId) {
@@ -1147,12 +1550,31 @@ function openEditCandidate(posId, candId) {
   const c = pos.candidates.find(x => x.id === candId);
   if (!c) return;
 
+  const esc = v => (v||'').toString().replace(/"/g,'&quot;');
   const showJoiningField = c.joiningDate !== undefined && c.joiningDate !== null || ['offer_sent','accepted','formalities','joined','not_joined'].includes(c.status);
+  const showInterviewFields = c.status === 'interview' || c.interviewDate;
 
   showModal(`<div class="modal-title">✏️ Edit Employee Details</div>
-    <div class="form-group"><label class="form-label">Employee Name *</label><input class="form-input" id="e-name" value="${(c.name||'').replace(/"/g,'&quot;')}"></div>
-    <div class="form-group"><label class="form-label">Contact Number *</label><input class="form-input" id="e-contact" value="${(c.contact||'').replace(/"/g,'&quot;')}"></div>
+    <div class="form-group"><label class="form-label">Employee Name *</label><input class="form-input" id="e-name" value="${esc(c.name)}"></div>
+    <div class="form-group"><label class="form-label">Location</label><input class="form-input" id="e-location" value="${esc(c.location)}"></div>
+    <div class="form-group"><label class="form-label">Mobile Number *</label><input class="form-input" id="e-contact" value="${esc(c.contact)}"></div>
+    <div class="form-group"><label class="form-label">Email ID</label><input class="form-input" id="e-email" value="${esc(c.email)}"></div>
+    <div class="form-group"><label class="form-label">Educational Details</label><input class="form-input" id="e-education" value="${esc(c.education)}"></div>
+    <div class="form-group"><label class="form-label">Total Experience</label><input class="form-input" id="e-experience" value="${esc(c.experience)}"></div>
+    <div class="form-group"><label class="form-label">Previous Company Details</label><input class="form-input" id="e-prevcompany" value="${esc(c.previousCompany)}"></div>
+    <div class="form-group"><label class="form-label">Current Company Details</label><input class="form-input" id="e-currcompany" value="${esc(c.currentCompany)}"></div>
+    <div class="form-group"><label class="form-label">Total CTC</label><input class="form-input" id="e-totalctc" value="${esc(c.totalCTC)}"></div>
+    <div class="form-group"><label class="form-label">Expected CTC</label><input class="form-input" id="e-expectedctc" value="${esc(c.expectedCTC)}"></div>
+    <div class="form-group"><label class="form-label">Notice Period</label><input class="form-input" id="e-notice" value="${esc(c.noticePeriod)}"></div>
+    ${showInterviewFields ? `
+    <div class="form-group"><label class="form-label">Interview Type</label>
+      <select class="form-select" id="e-itype">
+        <option value="face_to_face" ${c.interviewType==='face_to_face'?'selected':''}>🤝 Face to Face</option>
+        <option value="online" ${c.interviewType==='online'?'selected':''}>💻 Online</option>
+      </select>
+    </div>
     <div class="form-group"><label class="form-label">Interview Date</label><input class="form-input" type="date" id="e-idate" value="${c.interviewDate||''}"></div>
+    ` : ''}
     ${showJoiningField ? `<div class="form-group"><label class="form-label">Joining Date</label><input class="form-input" type="date" id="e-jdate" value="${c.joiningDate||''}"></div>` : ''}
     <div class="form-actions"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="saveEditCandidate('${posId}','${candId}')">Save Changes</button></div>
   `);
@@ -1164,30 +1586,56 @@ function saveEditCandidate(posId, candId) {
   const c = pos.candidates.find(x => x.id === candId);
   if (!c) return;
 
-  const name = document.getElementById('e-name').value.trim();
-  const contact = document.getElementById('e-contact').value.trim();
-  const idate = document.getElementById('e-idate').value;
-  const jdateEl = document.getElementById('e-jdate');
+  const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : undefined; };
+
+  const name = val('e-name');
+  const contact = val('e-contact');
 
   if (!name || !contact) {
-    alert('Name and Contact are required');
+    alert('Name and Mobile Number are required');
     return;
   }
 
   c.name = name;
   c.contact = contact;
-  if (idate) c.interviewDate = idate;
-  if (jdateEl) c.joiningDate = jdateEl.value || c.joiningDate;
+  c.location = val('e-location');
+  c.email = val('e-email');
+  c.education = val('e-education');
+  c.experience = val('e-experience');
+  c.previousCompany = val('e-prevcompany');
+  c.currentCompany = val('e-currcompany');
+  c.totalCTC = val('e-totalctc');
+  c.expectedCTC = val('e-expectedctc');
+  c.noticePeriod = val('e-notice');
 
-  autoSaveData();
-  closeModal();
+  const itype = val('e-itype');
+  if (itype !== undefined) c.interviewType = itype;
+
+  const idate = val('e-idate');
+  if (idate && idate !== c.interviewDate) {
+    if (!c.interviewHistory) c.interviewHistory = [];
+    if (c.interviewDate) c.interviewHistory.push(c.interviewDate);
+    c.interviewDate = idate;
+  }
+  const jdate = val('e-jdate');
+  if (jdate !== undefined) c.joiningDate = jdate || c.joiningDate;
+
   render();
+  saveDataNow();
+  closeModal();
 }
 
 function selectCandidate(posId, candId) {
-  const joiningDate = prompt('Expected joining date (YYYY-MM-DD):', Helper.today());
-  if (!joiningDate) return;
-  
+  showModal(`<div class="modal-title">✓ Select Candidate</div>
+    <div class="form-group"><label class="form-label">Expected Joining Date *</label><input class="form-input" type="date" id="sel-jdate" value="${Helper.today()}"></div>
+    <div class="form-actions"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="confirmSelectCandidate('${posId}','${candId}')">Confirm Selection</button></div>
+  `);
+}
+
+function confirmSelectCandidate(posId, candId) {
+  const joiningDate = document.getElementById('sel-jdate').value;
+  if (!joiningDate) { alert('Please pick a joining date'); return; }
+
   const pos = APP.positions.find(p => p.id === posId);
   if (pos) {
     const cand = pos.candidates.find(c => c.id === candId);
@@ -1196,8 +1644,9 @@ function selectCandidate(posId, candId) {
       cand.joiningDate = joiningDate;
       cand.formalities = {};
       pos.status = 'selected';
-      autoSaveData();
+      closeModal();
       render();
+      saveDataNow();
     }
   }
 }
@@ -1209,8 +1658,8 @@ function rejectCandidate(posId, candId) {
     if (cand) {
       cand.status = 'rejected';
       pos.status = 'open';
-      autoSaveData();
       render();
+      saveDataNow();
     }
   }
 }
@@ -1222,6 +1671,30 @@ function showModal(h) {
 
 function closeModal() {
   document.getElementById('modal-overlay').style.display = 'none';
+}
+
+/* In-app confirm dialog — replaces native confirm(), which many mobile
+   in-app browsers (WhatsApp, Instagram, etc.) silently block, making
+   buttons look "broken" with zero error message. This always works. */
+let _pendingConfirmAction = null;
+
+function showConfirm(message, actionFn) {
+  _pendingConfirmAction = actionFn;
+  showModal(`
+    <div class="modal-title">⚠️ Please Confirm</div>
+    <div style="font-size:14px;color:#333;margin-bottom:22px;line-height:1.6">${message}</div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="_pendingConfirmAction=null;closeModal()">Cancel</button>
+      <button class="btn-submit" style="background:linear-gradient(135deg,#f44336,#d32f2f)" onclick="runConfirmedAction()">Yes, Confirm</button>
+    </div>
+  `);
+}
+
+function runConfirmedAction() {
+  const action = _pendingConfirmAction;
+  _pendingConfirmAction = null;
+  closeModal();
+  if (action) action();
 }
 
 init();
